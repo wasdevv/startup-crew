@@ -205,7 +205,7 @@ public final class DefaultRunExecutor implements RunExecutor {
     private static String detail(StopReason reason) {
         return switch (reason) {
             case BUDGET_EXHAUSTED -> "O teto de gasto foi atingido. Aumente o teto para continuar";
-            case COST_UNKNOWN -> "Há uma chamada com custo desconhecido, e o gasto não pode ser conferido";
+            case COST_UNKNOWN -> "Há uma chamada com custo desconhecido. Informe o valor cobrado para continuar";
             case TURN_LIMIT -> "O agente usou todas as rodadas sem concluir a entrega";
             case REFUSED -> "O modelo se recusou a responder a este pedido";
             case INVALID_OUTPUT -> "O modelo devolveu uma entrega fora do formato esperado";

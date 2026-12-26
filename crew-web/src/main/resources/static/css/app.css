@@ -187,6 +187,15 @@ input::file-selector-button { margin-right: 14px; padding: 7px 14px; border: 0; 
 .overview-now p { max-width: 68ch; color: var(--soft); }
 .overview-now .primary, .overview-now .secondary { margin-top: 8px; }
 
+.costs { margin: 36px 0; }
+.costs:not(:has(*)) { display: none; }
+.costs .lead { margin-top: 6px; }
+.calls { margin-top: 20px; border-bottom: 1px solid var(--rule); }
+.calls > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 32px; align-items: center; padding: 18px 0; border-top: 1px solid var(--rule); }
+.calls h3 { font-size: 1.0625rem; }
+.calls form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.calls [aria-invalid] { border-color: var(--bad); }
+
 .map { margin: 36px 0 28px; padding: 36px 16px 20px; border-radius: 12px; background: var(--panel); }
 .map svg { display: block; width: 100%; height: auto; }
 .map-wide { max-width: 1200px; margin: 0 auto; }
@@ -371,6 +380,7 @@ summary { cursor: pointer; }
     .claims > li, .metrics > div { grid-template-columns: minmax(0, 1fr); }
     .sources > li { grid-template-columns: 32px minmax(0, 1fr); gap: 10px; }
     .upload { padding: 18px; }
+    .calls > li { grid-template-columns: minmax(0, 1fr); }
     .documents > li { grid-template-columns: minmax(0, 1fr); }
     .confirm { text-align: left; }
     .confirm form { justify-items: start; }

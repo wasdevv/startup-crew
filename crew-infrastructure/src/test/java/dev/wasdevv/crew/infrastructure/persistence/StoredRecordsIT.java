@@ -111,14 +111,14 @@ class StoredRecordsIT {
     @Test
     void unknownCostMakesTheSpendingPartial() {
         JdbcCostLedger ledger = new JdbcCostLedger(database.jdbc());
-        assertThat(ledger.ofVenture(venture)).isEqualTo(new Spending(Money.ZERO, false));
+        assertThat(ledger.ofVenture(venture)).isEqualTo(new Spending(Money.ZERO, false, false));
 
         ledger.record(call(Optional.of(new Money(70))));
-        assertThat(ledger.ofVenture(venture)).isEqualTo(new Spending(new Money(70), false));
+        assertThat(ledger.ofVenture(venture)).isEqualTo(new Spending(new Money(70), false, false));
 
         ledger.record(call(Optional.empty()));
-        assertThat(ledger.ofVenture(venture)).isEqualTo(new Spending(new Money(70), true));
-        assertThat(ledger.ofVenture(UUID.randomUUID())).isEqualTo(new Spending(Money.ZERO, false));
+        assertThat(ledger.ofVenture(venture)).isEqualTo(new Spending(new Money(70), true, false));
+        assertThat(ledger.ofVenture(UUID.randomUUID())).isEqualTo(new Spending(Money.ZERO, false, false));
     }
 
     @Test

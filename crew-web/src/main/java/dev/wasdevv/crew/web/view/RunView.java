@@ -64,7 +64,10 @@ public record RunView(
                 run.revision(),
                 States.of(run.status()),
                 detail.outdated(),
-                formats.cost(detail.summary().cost(), detail.summary().costPartial()),
+                formats.cost(
+                        detail.summary().cost(),
+                        detail.summary().costPartial(),
+                        detail.summary().costIncludesReported()),
                 formats.duration(run.startedAt(), run.finishedAt()),
                 version(run.promptVersion()),
                 run.feedback(),
@@ -183,7 +186,7 @@ public record RunView(
                     run.revision(),
                     States.of(run.status()),
                     run.feedback(),
-                    formats.cost(past.cost(), past.costPartial()),
+                    formats.cost(past.cost(), past.costPartial(), past.costIncludesReported()),
                     formats.dateTime(run.createdAt()),
                     run.id().equals(current));
         }

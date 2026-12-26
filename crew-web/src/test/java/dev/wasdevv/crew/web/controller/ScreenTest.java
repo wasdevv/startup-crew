@@ -3,6 +3,7 @@ package dev.wasdevv.crew.web.controller;
 import dev.wasdevv.crew.domain.venture.Venture;
 import dev.wasdevv.crew.web.config.SecurityConfig;
 import dev.wasdevv.crew.web.config.WebConfig;
+import dev.wasdevv.crew.web.fake.FakeCosts;
 import dev.wasdevv.crew.web.fake.FakeCrew;
 import dev.wasdevv.crew.web.fake.FakeKnowledge;
 import dev.wasdevv.crew.web.fake.FakeRunEvents;
@@ -34,6 +35,9 @@ abstract class ScreenTest {
 
     @Autowired
     FakeCrew crew;
+
+    @Autowired
+    FakeCosts costs;
 
     @Autowired
     FakeKnowledge knowledge;

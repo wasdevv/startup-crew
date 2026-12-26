@@ -7,6 +7,9 @@
     <div class="title"><h1 th:text="${venture.name}"></h1></div>
     <nav th:replace="~{fragments :: tabs(${venture.id}, 'settings')}"></nav>
     <th:block th:replace="~{fragments :: messages}"></th:block>
+    <section class="costs" id="custos" th:if="${!uncosted.isEmpty()}">
+        <th:block th:insert="~{fragments :: uncosted(${venture.id}, ${uncosted}, 'settings')}"></th:block>
+    </section>
     <form class="stack" method="post" th:action="@{/ventures/{id}/settings(id=${venture.id})}">
         <div class="field">
             <label for="budget">Teto de gasto</label>
@@ -20,6 +23,22 @@
         </div>
         <div class="actions"><button class="primary" type="submit">Salvar</button></div>
     </form>
+    <section class="costs" th:if="${!reported.isEmpty()}">
+        <h2>Custos informados por você</h2>
+        <p class="lead">O sistema não mediu estas chamadas. Elas entram no gasto pelo valor que você digitou.</p>
+        <ul class="calls">
+            <li th:each="call : ${reported}">
+                <div>
+                    <h3><a th:href="@{/ventures/{id}/runs/{run}(id=${venture.id}, run=${call.runId})}" th:text="${call.agent}"></a></h3>
+                    <p class="small" th:text="|Revisão ${call.revision}, ${call.at}, modelo ${call.model}|"></p>
+                </div>
+                <div>
+                    <p class="mono" th:text="${call.reported}"></p>
+                    <p class="small" th:text="|Informado em ${call.reportedAt}|"></p>
+                </div>
+            </li>
+        </ul>
+    </section>
 </main>
 </body>
 </html>

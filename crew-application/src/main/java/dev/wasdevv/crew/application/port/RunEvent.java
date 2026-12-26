@@ -15,6 +15,7 @@ public record RunEvent(long sequence, UUID ventureId, UUID runId, Type type, Str
         APPROVED,
         CHANGES_REQUESTED,
         FAILED,
-        CANCELLED
+        CANCELLED,
+        COST_REPORTED
     }
 }

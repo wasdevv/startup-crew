@@ -6,12 +6,14 @@ import dev.wasdevv.crew.application.port.DeliverableRepository;
 import dev.wasdevv.crew.application.port.KnowledgeRepository.ChunkHit;
 import dev.wasdevv.crew.application.port.LlmCall;
 import dev.wasdevv.crew.application.port.Page;
+import dev.wasdevv.crew.application.port.ReportedCost;
 import dev.wasdevv.crew.application.port.RunEvent;
 import dev.wasdevv.crew.application.port.RunEvents;
 import dev.wasdevv.crew.application.port.RunRepository;
 import dev.wasdevv.crew.application.port.RunSummary;
 import dev.wasdevv.crew.application.port.SourceRepository;
 import dev.wasdevv.crew.application.port.Transactions;
+import dev.wasdevv.crew.application.port.UncostedCall;
 import dev.wasdevv.crew.application.port.VentureOverview;
 import dev.wasdevv.crew.application.port.VentureRepository;
 import dev.wasdevv.crew.domain.cost.Money;
@@ -36,6 +38,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.stream.IntStream;
 
 public final class InMemoryCrew {
 
@@ -47,6 +50,7 @@ public final class InMemoryCrew {
     public final Map<UUID, Deliverable> indexed = new ConcurrentHashMap<>();
     public final List<RunEvent> published = new CopyOnWriteArrayList<>();
     public final List<LlmCall> calls = new CopyOnWriteArrayList<>();
+    public final Map<Long, ReportedCost> reports = new ConcurrentHashMap<>();
     public final AtomicInteger reads = new AtomicInteger();
     public volatile Runnable whileIndexing = () -> {};
     public volatile List<ChunkHit> hits = List.of();
@@ -299,8 +303,52 @@ public final class InMemoryCrew {
         public Spending ofVenture(UUID ventureId) {
             reads.incrementAndGet();
             List<LlmCall> own = calls.stream().filter(call -> call.ventureId().equals(ventureId)).toList();
-            Money known = own.stream().flatMap(call -> call.cost().stream()).reduce(Money.ZERO, Money::plus);
-            return new Spending(known, own.stream().anyMatch(call -> call.cost().isEmpty()));
+            Money measured = own.stream().flatMap(call -> call.cost().stream()).reduce(Money.ZERO, Money::plus);
+            List<UncostedCall> uncosted = uncosted(ventureId, Integer.MAX_VALUE);
+            Money known = uncosted.stream()
+                    .flatMap(call -> call.report().stream())
+                    .map(ReportedCost::value)
+                    .reduce(measured, Money::plus);
+            return new Spending(
+                    known,
+                    uncosted.stream().anyMatch(call -> call.report().isEmpty()),
+                    uncosted.stream().anyMatch(call -> call.report().isPresent()));
+        }
+
+        @Override
+        public List<UncostedCall> uncosted(UUID ventureId, int limit) {
+            return IntStream.range(0, calls.size())
+                    .filter(index -> calls.get(index).ventureId().equals(ventureId))
+                    .filter(index -> calls.get(index).cost().isEmpty())
+                    .mapToObj(this::uncosted)
+                    .limit(limit)
+                    .toList();
+        }
+
+        @Override
+        public Optional<UncostedCall> findUncosted(UUID ventureId, long callId) {
+            return uncosted(ventureId, Integer.MAX_VALUE).stream()
+                    .filter(call -> call.id() == callId)
+                    .findFirst();
+        }
+
+        @Override
+        public boolean report(UUID ventureId, long callId, ReportedCost cost) {
+            requireTransaction();
+            return reports.putIfAbsent(callId, cost) == null;
+        }
+
+        private UncostedCall uncosted(int index) {
+            LlmCall call = calls.get(index);
+            AgentRun run = runsById.get(call.runId());
+            return new UncostedCall(
+                    index,
+                    call.runId(),
+                    run == null ? "removed" : run.agentId(),
+                    run == null ? 1 : run.revision(),
+                    call.model(),
+                    call.at(),
+                    Optional.ofNullable(reports.get((long) index)));
         }
     };
 
@@ -400,6 +448,6 @@ public final class InMemoryCrew {
     }
 
     private static RunSummary summary(AgentRun run) {
-        return new RunSummary(run, Money.ZERO, false, 0, 0);
+        return new RunSummary(run, Money.ZERO, false, false, 0, 0);
     }
 }

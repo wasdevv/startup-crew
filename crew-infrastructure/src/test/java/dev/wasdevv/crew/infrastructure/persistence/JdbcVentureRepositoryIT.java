@@ -97,9 +97,9 @@ class JdbcVentureRepositoryIT {
         Venture empty = insert(owner, 2);
 
         assertThat(ventures.overview(owner, 0, 10).items()).containsExactly(
-                new VentureOverview(empty, 0, 0, Money.ZERO, false),
-                new VentureOverview(unknown, 0, 0, Money.ZERO, true),
-                new VentureOverview(venture, 2, 3, new Money(123), false));
+                new VentureOverview(empty, 0, 0, Money.ZERO, false, false),
+                new VentureOverview(unknown, 0, 0, Money.ZERO, true, false),
+                new VentureOverview(venture, 2, 3, new Money(123), false, false));
     }
 
     @Test

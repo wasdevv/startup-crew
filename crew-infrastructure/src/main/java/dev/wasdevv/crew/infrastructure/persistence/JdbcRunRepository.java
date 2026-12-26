@@ -35,12 +35,14 @@ public final class JdbcRunRepository implements RunRepository {
             """;
 
     private static final String SUMMARY = "SELECT " + COLUMNS + """
-            , coalesce(cost.known, 0) AS known, cost.partial,
+            , coalesce(cost.known, 0) AS known, cost.partial, cost.includes_reported,
             coalesce(d.claims, 0) AS claims, coalesce(d.unsupported_claims, 0) AS unsupported_claims
             FROM agent_runs r
             LEFT JOIN deliverables d ON d.run_id = r.id
             CROSS JOIN LATERAL (
-                SELECT sum(c.cost_micros)::bigint AS known, count(*) > count(c.cost_micros) AS partial
+                SELECT sum(coalesce(c.cost_micros, c.reported_cost_micros))::bigint AS known,
+                       count(*) > count(coalesce(c.cost_micros, c.reported_cost_micros)) AS partial,
+                       count(c.reported_cost_micros) > 0 AS includes_reported
                 FROM llm_calls c WHERE c.run_id = r.id
             ) cost
             """;
@@ -263,6 +265,7 @@ public final class JdbcRunRepository implements RunRepository {
                 run(row),
                 new Money(row.getLong("known")),
                 row.getBoolean("partial"),
+                row.getBoolean("includes_reported"),
                 row.getLong("claims"),
                 row.getLong("unsupported_claims"));
     }

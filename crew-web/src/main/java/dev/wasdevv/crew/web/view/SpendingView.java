@@ -4,7 +4,7 @@ import dev.wasdevv.crew.application.port.CostLedger.Spending;
 import dev.wasdevv.crew.domain.cost.Money;
 import java.util.Locale;
 
-public record SpendingView(String spent, String budget, String fill, String level, boolean partial) {
+public record SpendingView(String spent, String budget, String fill, String level, boolean partial, boolean includesReported) {
 
     public static SpendingView of(Spending spending, Money budget, Formats formats) {
         double share = Math.min(1, (double) spending.known().micros() / budget.micros());
@@ -15,7 +15,8 @@ public record SpendingView(String spent, String budget, String fill, String leve
                 formats.money(budget),
                 String.format(Locale.ROOT, "%.1f%%", share * 100),
                 level,
-                spending.partial());
+                spending.partial(),
+                spending.includesReported());
     }
 
     public boolean exhausted() {

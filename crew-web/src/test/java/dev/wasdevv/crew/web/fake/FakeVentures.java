@@ -23,7 +23,7 @@ public final class FakeVentures implements VentureService {
         Venture venture = new Venture(
                 UUID.randomUUID(), command.ownerId(), command.name(), command.pitch(), command.market(),
                 Money.ofCents(command.budgetCents()), command.extraInstructions(), Instant.now());
-        add(new VentureOverview(venture, 0, 0, Money.ZERO, false));
+        add(new VentureOverview(venture, 0, 0, Money.ZERO, false, false));
         return venture;
     }
 
@@ -61,7 +61,7 @@ public final class FakeVentures implements VentureService {
                 new Venture(
                         UUID.randomUUID(), ownerId, name, "Descrição de " + name, "Brasil", Money.ofCents(500), "",
                         Instant.parse("2026-12-01T12:00:00Z")),
-                1, 0, new Money(1_230_000), false));
+                1, 0, new Money(1_230_000), false, false));
     }
 
     public synchronized void clear() {

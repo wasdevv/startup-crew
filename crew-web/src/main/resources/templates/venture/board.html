@@ -16,21 +16,28 @@
     <div th:fragment="live">
         <section class="overview" data-live="overview">
             <div class="overview-now">
-                <h2 th:if="${board.spending.exhausted()}">O teto de gasto foi atingido</h2>
-                <h2 th:if="${!board.spending.exhausted() and board.awaitingReview > 0}"
+                <h2 th:if="${board.spending.partial}">Falta informar quanto custou uma chamada</h2>
+                <h2 th:if="${!board.spending.partial and board.spending.exhausted()}">O teto de gasto foi atingido</h2>
+                <h2 th:if="${!board.stopped() and board.awaitingReview > 0}"
                     th:text="${board.awaitingReview == 1 ? '1 entrega espera a sua decisão' : board.awaitingReview + ' entregas esperam a sua decisão'}"></h2>
-                <h2 th:if="${!board.spending.exhausted() and board.awaitingReview == 0}"
+                <h2 th:if="${!board.stopped() and board.awaitingReview == 0}"
                     th:text="${board.untouched() ? 'A equipe está pronta para começar' : board.approved + ' de ' + board.stations.size() + ' etapas aprovadas'}"></h2>
-                <p th:if="${board.spending.exhausted()}">Nenhum agente faz novas chamadas até você aumentar o teto. O que já foi entregue continua disponível.</p>
-                <p class="clamp" th:unless="${board.spending.exhausted()}" th:text="${board.venture.pitch}"></p>
-                <a class="primary" th:if="${board.spending.exhausted()}" th:href="@{/ventures/{id}/settings(id=${board.venture.id})}">Aumentar o teto</a>
-                <form method="post" th:if="${!board.spending.exhausted() and board.suggested > 0}"
+                <p th:if="${board.spending.partial}">Sem esse valor não dá para respeitar o teto. Nenhum agente faz novas chamadas até você informar.</p>
+                <p th:if="${!board.spending.partial and board.spending.exhausted()}">Nenhum agente faz novas chamadas até você aumentar o teto. O que já foi entregue continua disponível.</p>
+                <p class="clamp" th:unless="${board.stopped()}" th:text="${board.venture.pitch}"></p>
+                <a class="primary" th:if="${board.spending.partial}" href="#custos">Informar o custo</a>
+                <a class="primary" th:if="${!board.spending.partial and board.spending.exhausted()}" th:href="@{/ventures/{id}/settings(id=${board.venture.id})}">Aumentar o teto</a>
+                <form method="post" th:if="${!board.stopped() and board.suggested > 0}"
                       th:action="@{/ventures/{id}/start-ready(id=${board.venture.id})}">
                     <button id="start-ready" type="submit" th:class="${board.awaitingReview > 0 ? 'secondary' : 'primary'}"
                             th:text="${board.suggested == 1 ? 'Iniciar o agente pronto' : 'Iniciar os ' + board.suggested + ' prontos'}"></button>
                 </form>
             </div>
             <div th:replace="~{fragments :: spending(${board.spending})}"></div>
+        </section>
+
+        <section class="costs" id="custos" data-live="costs">
+            <th:block th:if="${!board.uncosted.isEmpty()}" th:insert="~{fragments :: uncosted(${board.venture.id}, ${board.uncosted}, 'board')}"></th:block>
         </section>
 
         <div class="map" data-live="map" aria-hidden="true">
@@ -81,7 +88,7 @@
                        th:href="@{/ventures/{id}/runs/{run}(id=${board.venture.id}, run=${station.runId})}"
                        th:attr="aria-label=${(station.state == 'review' ? 'Revisar ' : 'Abrir ') + station.name}"
                        th:text="${station.state == 'review' ? 'Revisar' : 'Abrir'}"></a>
-                    <form method="post" th:if="${station.startAction != null and !board.spending.exhausted()}"
+                    <form method="post" th:if="${station.startAction != null and !board.stopped()}"
                           th:action="@{/ventures/{id}/agents/{agent}/start(id=${board.venture.id}, agent=${station.id})}">
                         <button type="submit" th:id="|start-${station.id}|" th:class="${station.suggested ? 'primary' : 'link'}"
                                 th:attr="aria-label=#{|action.${station.startAction}|} + ' ' + ${station.name}"

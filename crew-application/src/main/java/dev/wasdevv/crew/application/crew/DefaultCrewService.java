@@ -292,7 +292,7 @@ public final class DefaultCrewService implements CrewService {
         if (spending.partial()) {
             throw new DomainException(
                     "budget.cost_unknown",
-                    "Há chamadas com custo desconhecido nesta startup. Sem saber o gasto, nada novo começa");
+                    "Há chamadas com custo desconhecido nesta startup. Informe o valor cobrado para continuar");
         }
         if (!venture.budget().covers(spending.known())) {
             throw new DomainException(
