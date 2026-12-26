@@ -30,6 +30,7 @@ public final class TestDatabase {
         config.setMaximumPoolSize(20);
         config.setMinimumIdle(0);
         config.setConnectionTimeout(10_000);
+        config.addDataSourceProperty("options", "-c lock_timeout=10s");
         HikariDataSource pool = new HikariDataSource(config);
         recreateSchema(pool);
         Flyway.configure().dataSource(pool).load().migrate();
