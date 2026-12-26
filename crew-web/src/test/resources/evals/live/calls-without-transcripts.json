@@ -1,0 +1,52 @@
+{
+  "name": "roteiro quando não há transcrição",
+  "agent": "buyer-calls",
+  "ventureName": "Agenda Cheia",
+  "pitch": "Confirmação automática de consultas para clínicas odontológicas pequenas, com lista de espera para preencher horários cancelados.",
+  "market": "Brasil",
+  "preferences": "Seja breve.",
+  "transcripts": false,
+  "documents": [
+    {
+      "type": "DELIVERABLE",
+      "title": "Entrega: Caçador de problemas",
+      "text": "Em 2025, 38% das clínicas confirmavam consultas por telefone. Uma falta custa cerca de R$ 150 à clínica (suposição)."
+    }
+  ],
+  "approvedInputs": {
+    "problem-scout": {
+      "title": "Clínicas pequenas perdem horas confirmando consultas",
+      "summary": "A confirmação manual toma tempo da recepção. Falta saber quanto isso custa.",
+      "decision": null,
+      "sections": [
+        {
+          "heading": "Quem sente mais",
+          "body": "Clínicas pequenas que confirmam consultas por telefone."
+        }
+      ],
+      "metrics": [],
+      "claims": [
+        {
+          "text": "38% das clínicas confirmavam consultas por telefone em 2025.",
+          "kind": "FACT",
+          "citations": [
+            {
+              "sourceRef": "S1",
+              "quote": "38% das clínicas confirmavam consultas por telefone",
+              "status": "VERIFIED"
+            }
+          ]
+        },
+        {
+          "text": "Uma falta custa cerca de R$ 150 à clínica.",
+          "kind": "ASSUMPTION",
+          "citations": []
+        }
+      ],
+      "openQuestions": [
+        "Quantas faltas ocorrem por semana? Peça a agenda do último mês."
+      ]
+    }
+  },
+  "expectedDecision": null
+}

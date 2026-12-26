@@ -1,0 +1,39 @@
+{
+  "name": "sem transcrição, entrevistas inventadas",
+  "agent": "buyer-calls",
+  "transcripts": false,
+  "sources": [],
+  "deliverable": {
+    "title": "Clínicas pequenas perdem horas confirmando consultas",
+    "summary": "Conversamos com cinco clínicas.",
+    "decision": null,
+    "sections": [
+      {
+        "heading": "O que as pessoas contaram",
+        "body": "4 de 5 pessoas relataram faltas toda semana."
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Entrevistas",
+        "value": "5",
+        "basis": "Conversas"
+      }
+    ],
+    "claims": [
+      {
+        "text": "Os entrevistados disseram que pagariam por isso.",
+        "kind": "ASSUMPTION",
+        "citations": []
+      }
+    ],
+    "openQuestions": []
+  },
+  "expected": [
+    "interview.invented",
+    "interview.invented",
+    "interview.invented",
+    "interview.invented",
+    "questions.missing"
+  ]
+}
