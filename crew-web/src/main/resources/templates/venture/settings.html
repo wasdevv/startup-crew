@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Configurações')}"></head>
+<body>
+<header th:replace="~{fragments :: top('ventures')}"></header>
+<main id="conteudo" class="page">
+    <div class="title"><h1 th:text="${venture.name}"></h1></div>
+    <nav th:replace="~{fragments :: tabs(${venture.id}, 'settings')}"></nav>
+    <th:block th:replace="~{fragments :: messages}"></th:block>
+    <form class="stack" method="post" th:action="@{/ventures/{id}/settings(id=${venture.id})}">
+        <div class="field">
+            <label for="budget">Teto de gasto</label>
+            <div class="money"><span aria-hidden="true">US$</span><input id="budget" name="budget" type="text" inputmode="decimal" maxlength="12" required aria-describedby="budget-hint" th:value="${budget}"></div>
+            <p class="hint" id="budget-hint">Em dólares, somando tudo o que esta venture já gastou.</p>
+        </div>
+        <div class="field">
+            <label for="extraInstructions">Instruções extras <span class="optional">opcional</span></label>
+            <textarea id="extraInstructions" name="extraInstructions" rows="7" maxlength="2000" aria-describedby="extra-hint" th:text="${extraInstructions}"></textarea>
+            <p class="hint" id="extra-hint">Valem para as próximas execuções. O que já foi entregue não muda.</p>
+        </div>
+        <div class="actions"><button class="primary" type="submit">Salvar</button></div>
+    </form>
+</main>
+</body>
+</html>

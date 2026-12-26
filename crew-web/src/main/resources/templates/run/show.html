@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${run.agentName})}"></head>
+<body>
+<header th:replace="~{fragments :: top('ventures')}"></header>
+<main id="conteudo" class="page"
+      th:attr="data-events=@{/ventures/{id}/events(id=${run.venture.id})},data-fragment=@{/ventures/{id}/runs/{run}/live(id=${run.venture.id}, run=${run.id})}">
+    <p class="back"><a th:href="@{/ventures/{id}(id=${run.venture.id})}" th:text="|Painel de ${run.venture.name}|"></a></p>
+    <div class="title">
+        <h1 th:text="${run.agentName}"></h1>
+        <p class="connection" data-connection hidden data-live-text="Ao vivo" data-lost-text="Reconectando"></p>
+    </div>
+    <th:block th:replace="~{fragments :: messages}"></th:block>
+    <p class="visually-hidden" role="status" data-announcer></p>
+
+    <div class="run" th:fragment="live">
+        <section class="run-head" data-live="head" th:classappend="|at-${run.state}|" th:attr="data-name=${run.agentName},data-state=#{|state.${run.state}|}">
+            <p class="state" th:text="#{|state.${run.state}|}"></p>
+            <dl class="facts">
+                <div><dt>Revisão</dt><dd th:text="${run.revision}"></dd></div>
+                <div><dt>Custo</dt><dd th:text="${run.cost}"></dd></div>
+                <div th:if="${!run.duration.isEmpty()}"><dt>Duração</dt><dd th:text="${run.duration}"></dd></div>
+                <div><dt>Prompt</dt><dd th:text="${run.promptVersion}"></dd></div>
+            </dl>
+            <p class="flag" th:if="${run.outdated}">Desatualizada: uma etapa anterior mudou depois desta entrega. Refaça pelo painel para usar a versão nova.</p>
+            <div class="asked" th:if="${!run.feedback.isEmpty()}">
+                <h2>O que você pediu nesta revisão</h2>
+                <p class="typed" th:text="${run.feedback}"></p>
+            </div>
+        </section>
+
+        <div class="run-main">
+            <section class="wait" data-live="progress" th:classappend="|at-${run.state}|">
+                <th:block th:if="${run.working()}">
+                    <h2 th:text="${run.state == 'queued' ? 'Na fila' : 'O agente está trabalhando'}"></h2>
+                    <p th:text="${run.mission}"></p>
+                    <p class="small">A entrega aparece aqui quando estiver pronta. Você pode sair desta página.</p>
+                    <div class="skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
+                    <form method="post" th:if="${run.canCancel}" th:action="@{/ventures/{id}/runs/{run}/cancel(id=${run.venture.id}, run=${run.id})}">
+                        <button id="cancel-run" class="secondary" type="submit">Cancelar execução</button>
+                    </form>
+                </th:block>
+                <th:block th:if="${run.state == 'failed'}">
+                    <h2 th:text="${run.stopReason == null ? 'A execução falhou' : #messages.msg('stop.' + run.stopReason)}"></h2>
+                    <p th:if="${run.failureDetail != null}" th:text="${run.failureDetail}"></p>
+                    <p><a th:if="${run.stopReason == 'BUDGET_EXHAUSTED'}" th:href="@{/ventures/{id}/settings(id=${run.venture.id})}">Aumentar o teto</a>
+                       <a th:unless="${run.stopReason == 'BUDGET_EXHAUSTED'}" th:href="@{/ventures/{id}(id=${run.venture.id})}">Tentar de novo pelo painel</a></p>
+                </th:block>
+                <th:block th:if="${run.state == 'cancelled'}">
+                    <h2>Execução cancelada</h2>
+                    <p>Ela saiu da fila antes de começar.</p>
+                </th:block>
+            </section>
+
+            <article data-live="deliverable">
+                <th:block th:if="${run.deliverable != null}" th:with="work=${run.deliverable}">
+                    <div class="decision" th:if="${work.decision != null}" th:classappend="|d-${work.decision}|">
+                        <p>Recomendação</p>
+                        <strong th:text="#{|decision.${work.decision}|}"></strong>
+                    </div>
+                    <h2 class="work-title" th:text="${work.title}"></h2>
+                    <div class="prose summary" th:utext="${work.summary}"></div>
+
+                    <dl class="metrics" th:if="${!work.metrics.isEmpty()}">
+                        <div th:each="metric : ${work.metrics}">
+                            <dt th:text="${metric.label}"></dt>
+                            <dd><strong th:text="${metric.value}"></strong><span class="small" th:text="${metric.basis}"></span></dd>
+                        </div>
+                    </dl>
+
+                    <section th:each="section : ${work.sections}">
+                        <h3 th:text="${section.heading}"></h3>
+                        <div class="prose" th:utext="${section.html}"></div>
+                    </section>
+
+                    <section th:if="${!work.claims.isEmpty()}">
+                        <h3>Afirmações</h3>
+                        <p class="small" th:text="${work.unsupported == 0 ? 'Todo fato tem ao menos um trecho conferido na fonte.' : work.unsupported == 1 ? '1 fato não tem trecho conferido na fonte.' : work.unsupported + ' fatos não têm trecho conferido na fonte.'}"></p>
+                        <ul class="claims">
+                            <li th:each="claim : ${work.claims}" th:classappend="|seal-${claim.seal}|">
+                                <p class="seal" th:text="#{|seal.${claim.seal}|}"></p>
+                                <div>
+                                    <p th:text="${claim.text}"></p>
+                                    <figure th:each="citation : ${claim.citations}">
+                                        <blockquote th:if="${!#strings.isEmpty(citation.quote)}" th:text="${citation.quote}"></blockquote>
+                                        <figcaption>
+                                            <a class="ref" th:if="${citation.known}" th:href="|#fonte-${citation.ref}|" th:text="${citation.ref}"></a>
+                                            <span class="ref-unknown" th:unless="${citation.known}" th:text="${citation.ref}"></span>
+                                            <span th:text="#{|citation.${citation.status}|}"></span>
+                                        </figcaption>
+                                    </figure>
+                                </div>
+                            </li>
+                        </ul>
+                    </section>
+
+                    <section th:if="${!work.openQuestions.isEmpty()}">
+                        <h3>Perguntas em aberto</h3>
+                        <ul class="questions"><li th:each="question : ${work.openQuestions}" th:text="${question}"></li></ul>
+                    </section>
+                </th:block>
+            </article>
+
+            <section data-live="sources">
+                <th:block th:if="${!run.sources.isEmpty()}">
+                    <h3>Fontes</h3>
+                    <ol class="sources">
+                        <li th:each="source : ${run.sources}" th:id="|fonte-${source.ref}|">
+                            <span class="source-ref" th:text="${source.ref}"></span>
+                            <div>
+                                <h4>
+                                    <a th:if="${source.link != null}" th:href="${source.link}" target="_blank" rel="noopener noreferrer nofollow" th:text="${source.title}"></a>
+                                    <span th:if="${source.link == null}" th:text="${source.title}"></span>
+                                </h4>
+                                <p class="small"><span th:text="#{|source.${source.type}|}"></span><th:block th:if="${!#strings.isEmpty(source.location)}">, <span class="where" th:text="${source.location}"></span></th:block></p>
+                                <blockquote th:each="excerpt : ${source.excerpts}"><span th:text="${excerpt.before}"></span><mark th:text="${excerpt.quote}"></mark><span th:text="${excerpt.after}"></span></blockquote>
+                                <details th:if="${!source.opening.isEmpty()}" th:id="|trecho-${source.ref}|">
+                                    <summary>Ver o começo do texto</summary>
+                                    <blockquote th:text="${source.opening}"></blockquote>
+                                </details>
+                            </div>
+                        </li>
+                    </ol>
+                </th:block>
+            </section>
+        </div>
+
+        <aside class="run-side">
+            <section class="review" id="decidir" data-live="review" th:attr="data-kind=${run.state}">
+                <th:block th:if="${run.canApprove or run.canRequestChanges or feedback != null}">
+                    <h2 th:text="${run.canApprove ? 'Sua decisão' : run.canRequestChanges ? 'Entrega aprovada' : 'Seu comentário não foi enviado'}"></h2>
+                    <p class="message notice" role="status" data-held hidden>Esta execução mudou enquanto você escrevia. Seu texto foi mantido. Recarregue a página para ver o estado atual.</p>
+                    <th:block th:if="${run.canApprove}">
+                        <p th:if="${run.deliverable != null and run.deliverable.unsupported > 0}"
+                           th:text="${run.deliverable.unsupported == 1 ? '1 fato está sem comprovação. Confira antes de aprovar.' : run.deliverable.unsupported + ' fatos estão sem comprovação. Confira antes de aprovar.'}"></p>
+                        <form method="post" th:action="@{/ventures/{id}/runs/{run}/approve(id=${run.venture.id}, run=${run.id})}">
+                            <button id="approve-run" class="primary wide" type="submit">Aprovar entrega</button>
+                        </form>
+                    </th:block>
+                    <form method="post" th:action="@{/ventures/{id}/runs/{run}/changes(id=${run.venture.id}, run=${run.id})}">
+                        <div class="field">
+                            <label for="feedback" th:text="${run.canApprove ? 'Ou diga o que precisa mudar' : run.canRequestChanges ? 'Mudou de ideia? Diga o que precisa mudar' : 'Copie o texto e use na revisão mais recente'}"></label>
+                            <textarea id="feedback" name="feedback" rows="5" maxlength="4000" required th:text="${feedback}"></textarea>
+                        </div>
+                        <button class="secondary wide" type="submit" th:if="${run.canRequestChanges}">Pedir mudanças</button>
+                    </form>
+                </th:block>
+            </section>
+
+            <section data-live="timeline">
+                <h2>Linha do tempo</h2>
+                <p class="small" th:if="${run.events.isEmpty()}">Nada aconteceu ainda.</p>
+                <ol class="timeline" th:unless="${run.events.isEmpty()}">
+                    <li th:each="event : ${run.events}" th:classappend="|e-${event.type}|">
+                        <p th:text="#{|event.${event.type}|}"></p>
+                        <p class="small detail" th:if="${!#strings.isEmpty(event.detail)}" th:text="${event.detail}"></p>
+                        <p class="small" th:text="${event.at}"></p>
+                    </li>
+                </ol>
+                <p class="small" th:if="${run.hiddenEvents > 0}" th:text="|Outros ${run.hiddenEvents} eventos mais antigos não aparecem aqui.|"></p>
+            </section>
+
+            <section data-live="history">
+                <h2>Revisões</h2>
+                <ol class="history">
+                    <li th:each="past : ${run.history}">
+                        <p>
+                            <strong th:if="${past.current}" th:text="|Revisão ${past.revision}|" aria-current="page"></strong>
+                            <a th:unless="${past.current}" th:href="@{/ventures/{id}/runs/{run}(id=${run.venture.id}, run=${past.id})}" th:text="|Revisão ${past.revision}|"></a>
+                            <span th:text="#{|state.${past.state}|}"></span>
+                        </p>
+                        <p class="small" th:text="|${past.at}, ${past.cost}|"></p>
+                        <p class="typed small" th:if="${!past.feedback.isEmpty()}" th:text="|Pedido: ${past.feedback}|"></p>
+                    </li>
+                </ol>
+            </section>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

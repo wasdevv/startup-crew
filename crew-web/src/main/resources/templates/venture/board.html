@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${board.venture.name})}"></head>
+<body>
+<header th:replace="~{fragments :: top('ventures')}"></header>
+<main id="conteudo" class="page"
+      th:attr="data-events=@{/ventures/{id}/events(id=${board.venture.id})},data-fragment=@{/ventures/{id}/board(id=${board.venture.id})}">
+    <div class="title">
+        <h1 th:text="${board.venture.name}"></h1>
+        <p class="connection" data-connection hidden data-live-text="Ao vivo" data-lost-text="Reconectando"></p>
+    </div>
+    <nav th:replace="~{fragments :: tabs(${board.venture.id}, 'board')}"></nav>
+    <th:block th:replace="~{fragments :: messages}"></th:block>
+    <p class="visually-hidden" role="status" data-announcer></p>
+
+    <div th:fragment="live">
+        <section class="overview" data-live="overview">
+            <div class="overview-now">
+                <h2 th:if="${board.spending.exhausted()}">O teto de gasto foi atingido</h2>
+                <h2 th:if="${!board.spending.exhausted() and board.awaitingReview > 0}"
+                    th:text="${board.awaitingReview == 1 ? '1 entrega espera a sua decisão' : board.awaitingReview + ' entregas esperam a sua decisão'}"></h2>
+                <h2 th:if="${!board.spending.exhausted() and board.awaitingReview == 0}"
+                    th:text="${board.untouched() ? 'A equipe está pronta para começar' : board.approved + ' de ' + board.stations.size() + ' etapas aprovadas'}"></h2>
+                <p th:if="${board.spending.exhausted()}">Nenhum agente faz novas chamadas até você aumentar o teto. O que já foi entregue continua disponível.</p>
+                <p class="clamp" th:unless="${board.spending.exhausted()}" th:text="${board.venture.pitch}"></p>
+                <a class="primary" th:if="${board.spending.exhausted()}" th:href="@{/ventures/{id}/settings(id=${board.venture.id})}">Aumentar o teto</a>
+                <form method="post" th:if="${!board.spending.exhausted() and board.suggested > 0}"
+                      th:action="@{/ventures/{id}/start-ready(id=${board.venture.id})}">
+                    <button id="start-ready" type="submit" th:class="${board.awaitingReview > 0 ? 'secondary' : 'primary'}"
+                            th:text="${board.suggested == 1 ? 'Iniciar o agente pronto' : 'Iniciar os ' + board.suggested + ' prontos'}"></button>
+                </form>
+            </div>
+            <div th:replace="~{fragments :: spending(${board.spending})}"></div>
+        </section>
+
+        <div class="map" data-live="map" aria-hidden="true">
+            <svg class="map-wide" th:viewBox="${board.wide.viewBox()}">
+                <path class="rail" th:each="line : ${board.wide.lines}" th:classappend="|c${line.color} ${line.lit ? 'lit' : ''}|" th:attr="d=${line.path}"/>
+                <a th:each="stop : ${board.wide.stops}" tabindex="-1" th:href="|#estacao-${stop.station.id}|" th:class="|c${stop.station.color} at-${stop.station.outdated ? 'outdated' : stop.station.state}|">
+                    <g th:transform="|translate(${stop.x} ${stop.y})|"><g th:replace="~{fragments :: stop(${stop.station.state})}"></g></g>
+                    <text class="stop-name" text-anchor="middle" th:attr="x=${stop.labelX},y=${stop.y + 40}"><tspan th:each="line, row : ${stop.label}" th:attr="x=${stop.labelX},dy=${row.first ? 0 : 18}" th:text="${line}"></tspan></text>
+                    <text class="stop-state" text-anchor="middle" th:attr="x=${stop.labelX},y=${stop.y + 42 + 18 * stop.label.size()}"
+                          th:text="${stop.station.outdated ? #messages.msg('state.outdated') : #messages.msg('state.' + stop.station.state)}"></text>
+                </a>
+            </svg>
+            <svg class="map-tall" th:viewBox="${board.tall.viewBox()}">
+                <path class="rail" th:each="line : ${board.tall.lines}" th:classappend="|c${line.color} ${line.lit ? 'lit' : ''}|" th:attr="d=${line.path}"/>
+                <a th:each="stop : ${board.tall.stops}" tabindex="-1" th:href="|#estacao-${stop.station.id}|" th:class="|c${stop.station.color} at-${stop.station.outdated ? 'outdated' : stop.station.state}|">
+                    <g th:transform="|translate(${stop.x} ${stop.y})|"><g th:replace="~{fragments :: stop(${stop.station.state})}"></g></g>
+                    <text class="stop-name" th:attr="x=${stop.labelX},y=${stop.y - 2}" th:text="${#strings.listJoin(stop.label, ' ')}"></text>
+                    <text class="stop-state" th:attr="x=${stop.labelX},y=${stop.y + 16}"
+                          th:text="${stop.station.outdated ? #messages.msg('state.outdated') : #messages.msg('state.' + stop.station.state)}"></text>
+                </a>
+            </svg>
+        </div>
+
+        <ol class="stations" aria-label="Etapas">
+            <li th:each="station : ${board.stations}" class="station" th:id="|estacao-${station.id}|"
+                th:classappend="|c${station.color} at-${station.state}|"
+                th:attr="data-live=|station-${station.id}|,data-name=${station.name},data-state=#{|state.${station.state}|}">
+                <svg class="station-stop" width="44" height="44" viewBox="-22 -22 44 44" aria-hidden="true"><g th:replace="~{fragments :: stop(${station.state})}"></g></svg>
+                <div class="station-who">
+                    <p class="small" th:text="${station.department}"></p>
+                    <h2 th:text="${station.name}"></h2>
+                    <p class="station-mission" th:text="${station.mission}"></p>
+                </div>
+                <div class="station-state">
+                    <p class="state" th:text="#{|state.${station.state}|}"></p>
+                    <p class="flag" th:if="${station.outdated}">Desatualizada: uma etapa anterior mudou depois desta entrega.</p>
+                    <p th:if="${!station.waitingFor.isEmpty()}">Falta aprovar: <span th:text="${station.waitingFor}"></span></p>
+                    <p th:if="${station.stopReason != null}" th:text="#{|stop.${station.stopReason}|}"></p>
+                </div>
+                <div class="station-facts" >
+                    <p th:if="${station.cost != null}" th:text="${station.cost}"></p>
+                    <p class="small" th:if="${station.revision > 0}" th:text="|Revisão ${station.revision}, ${station.when}|"></p>
+                    <p class="small" th:if="${station.claims > 0}"
+                       th:text="${station.unsupportedClaims == 0 ? station.claims + ' afirmações, nenhuma sem comprovação' : station.unsupportedClaims + ' de ' + station.claims + ' afirmações sem comprovação'}"></p>
+                </div>
+                <div class="station-actions">
+                    <a th:if="${station.runId != null}" th:id="|open-${station.id}|"
+                       th:class="${station.state == 'review' ? 'primary' : 'secondary'}"
+                       th:href="@{/ventures/{id}/runs/{run}(id=${board.venture.id}, run=${station.runId})}"
+                       th:attr="aria-label=${(station.state == 'review' ? 'Revisar ' : 'Abrir ') + station.name}"
+                       th:text="${station.state == 'review' ? 'Revisar' : 'Abrir'}"></a>
+                    <form method="post" th:if="${station.startAction != null and !board.spending.exhausted()}"
+                          th:action="@{/ventures/{id}/agents/{agent}/start(id=${board.venture.id}, agent=${station.id})}">
+                        <button type="submit" th:id="|start-${station.id}|" th:class="${station.suggested ? 'primary' : 'link'}"
+                                th:attr="aria-label=#{|action.${station.startAction}|} + ' ' + ${station.name}"
+                                th:text="#{|action.${station.startAction}|}"></button>
+                    </form>
+                </div>
+            </li>
+        </ol>
+    </div>
+</main>
+</body>
+</html>

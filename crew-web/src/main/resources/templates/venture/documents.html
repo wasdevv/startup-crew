@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Documentos')}"></head>
+<body>
+<header th:replace="~{fragments :: top('ventures')}"></header>
+<main id="conteudo" class="page">
+    <div class="title"><h1 th:text="${venture.name}"></h1></div>
+    <nav th:replace="~{fragments :: tabs(${venture.id}, 'documents')}"></nav>
+    <th:block th:replace="~{fragments :: messages}"></th:block>
+
+    <form class="upload" method="post" enctype="multipart/form-data" th:action="@{/ventures/{id}/documents(id=${venture.id})}">
+        <div class="field">
+            <label for="file">Enviar documento</label>
+            <p class="hint" id="file-hint">PDF, texto ou Markdown, até 10 MB. Os agentes consultam e citam o que você enviar.</p>
+            <input id="file" name="file" type="file" required aria-describedby="file-hint" data-max-bytes="10485760" data-too-large="O arquivo passa do limite de 10 MB.">
+        </div>
+        <button class="primary" type="submit" data-busy="Enviando">Enviar</button>
+    </form>
+
+    <section class="empty" th:if="${documents.isEmpty()}">
+        <h2>Nenhum documento ainda</h2>
+        <p>Entrevistas, planilhas exportadas em texto e relatórios ajudam os agentes a partir do que você já sabe.</p>
+    </section>
+    <ul class="documents" th:unless="${documents.isEmpty()}">
+        <li th:each="document : ${documents}">
+            <div>
+                <h2 th:text="${document.name}"></h2>
+                <p class="small">
+                    <span th:text="${document.uploaded ? 'Enviado por você' : 'Entrega aprovada'}"></span>
+                    em <span th:text="${document.createdAt}"></span>,
+                    <span th:text="${document.chunks == 1 ? '1 trecho' : document.chunks + ' trechos'}"></span>
+                </p>
+            </div>
+            <a th:if="${document.runId != null}" th:href="@{/ventures/{id}/runs/{run}(id=${venture.id}, run=${document.runId})}">Ver entrega</a>
+            <details class="confirm" th:if="${document.uploaded}">
+                <summary th:attr="aria-label=|Excluir ${document.name}|">Excluir</summary>
+                <form method="post" th:action="@{/ventures/{id}/documents/{document}/delete(id=${venture.id}, document=${document.id})}">
+                    <p>Os agentes deixam de consultar este documento.</p>
+                    <button class="danger" type="submit">Confirmar exclusão</button>
+                </form>
+            </details>
+        </li>
+    </ul>
+</main>
+</body>
+</html>
