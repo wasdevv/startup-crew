@@ -1,0 +1,70 @@
+spring:
+  application:
+    name: startup-crew
+  datasource:
+    url: ${CREW_DB_URL:jdbc:postgresql://localhost:5432/startup_crew}
+    username: ${CREW_DB_USER:startup_crew}
+    password: ${CREW_DB_PASSWORD:}
+    hikari:
+      data-source-properties:
+        logServerErrorDetail: false
+  flyway:
+    enabled: true
+    clean-disabled: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+  web:
+    locale: pt_BR
+    locale-resolver: fixed
+    resources:
+      cache:
+        cachecontrol:
+          max-age: 365d
+          cache-public: true
+      chain:
+        strategy:
+          content:
+            enabled: true
+            paths: /css/**,/js/**,/fonts/**
+
+server:
+  port: ${PORT:8090}
+  forward-headers-strategy: ${CREW_FORWARD_HEADERS:none}
+  shutdown: graceful
+  servlet:
+    session:
+      tracking-modes: cookie
+      timeout: ${CREW_SESSION_TIMEOUT:8h}
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${CREW_SECURE_COOKIE:false}
+  tomcat:
+    max-swallow-size: 40MB
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+    whitelabel:
+      enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+      probes:
+        enabled: true
+
+crew:
+  admin:
+    email: ${CREW_ADMIN_EMAIL:}
+    password: ${CREW_ADMIN_PASSWORD:}
+  web:
+    time-zone: ${CREW_TIME_ZONE:America/Sao_Paulo}
