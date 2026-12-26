@@ -102,6 +102,7 @@ public record RunView(
             List<SectionView> sections,
             List<Metric> metrics,
             List<ClaimView> claims,
+            long facts,
             long unsupported,
             List<String> openQuestions) {
 
@@ -116,6 +117,7 @@ public record RunView(
                             .toList(),
                     deliverable.metrics(),
                     deliverable.claims().stream().map(claim -> ClaimView.of(claim, references)).toList(),
+                    deliverable.claims().stream().filter(claim -> claim.kind() == ClaimKind.FACT).count(),
                     deliverable.unsupportedClaims(),
                     deliverable.openQuestions());
         }

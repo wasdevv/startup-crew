@@ -60,7 +60,6 @@
                 th:attr="data-live=|station-${station.id}|,data-name=${station.name},data-state=#{|state.${station.state}|}">
                 <svg class="station-stop" width="44" height="44" viewBox="-22 -22 44 44" aria-hidden="true"><g th:replace="~{fragments :: stop(${station.state})}"></g></svg>
                 <div class="station-who">
-                    <p class="small" th:text="${station.department}"></p>
                     <h2 th:text="${station.name}"></h2>
                     <p class="station-mission" th:text="${station.mission}"></p>
                 </div>
@@ -74,7 +73,7 @@
                     <p th:if="${station.cost != null}" th:text="${station.cost}"></p>
                     <p class="small" th:if="${station.revision > 0}" th:text="|Revisão ${station.revision}, ${station.when}|"></p>
                     <p class="small" th:if="${station.claims > 0}"
-                       th:text="${station.unsupportedClaims == 0 ? station.claims + ' afirmações, nenhuma sem comprovação' : station.unsupportedClaims + ' de ' + station.claims + ' afirmações sem comprovação'}"></p>
+                       th:text="#{station.claims(${station.claims}, ${station.unsupportedClaims})}"></p>
                 </div>
                 <div class="station-actions">
                     <a th:if="${station.runId != null}" th:id="|open-${station.id}|"

@@ -39,7 +39,7 @@ class TrackLayoutTest {
     }
 
     private static StationView station(String id, String... dependsOn) {
-        return new StationView(id, id, "", "", id.charAt(0), Set.of(dependsOn), "blocked", "", false, null, false,
+        return new StationView(id, id, "", id.charAt(0), Set.of(dependsOn), "blocked", "", false, null, false,
                 null, 0, null, 0, 0, null, null);
     }
 }

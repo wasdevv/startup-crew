@@ -15,7 +15,6 @@ import java.util.stream.IntStream;
 public record StationView(
         String id,
         String name,
-        String department,
         String mission,
         int color,
         Set<String> dependsOn,
@@ -42,7 +41,6 @@ public record StationView(
         return new StationView(
                 station.agent().id(),
                 station.agent().name(),
-                station.agent().department(),
                 station.agent().mission(),
                 index % COLORS,
                 station.agent().dependsOn(),

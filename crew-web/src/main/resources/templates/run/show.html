@@ -75,7 +75,7 @@
 
                     <section th:if="${!work.claims.isEmpty()}">
                         <h3>Afirmações</h3>
-                        <p class="small" th:text="${work.unsupported == 0 ? 'Todo fato tem ao menos um trecho conferido na fonte.' : work.unsupported == 1 ? '1 fato não tem trecho conferido na fonte.' : work.unsupported + ' fatos não têm trecho conferido na fonte.'}"></p>
+                        <p class="small" th:text="${work.facts == 0 ? 'Nenhuma foi apresentada como fato.' : work.unsupported == 0 ? 'Todo fato tem ao menos um trecho conferido na fonte.' : work.unsupported == 1 ? '1 fato não tem trecho conferido na fonte.' : work.unsupported + ' fatos não têm trecho conferido na fonte.'}"></p>
                         <ul class="claims">
                             <li th:each="claim : ${work.claims}" th:classappend="|seal-${claim.seal}|">
                                 <p class="seal" th:text="#{|seal.${claim.seal}|}"></p>

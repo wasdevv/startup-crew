@@ -9,7 +9,7 @@
     <ol class="agents">
         <li th:each="agent : ${agents}" th:class="|c${agent.color}|">
             <div class="agent-who">
-                <p class="small" th:text="${agent.department}"></p>
+                <p class="small" th:text="${#messages.msgOrNull('department.' + agent.department) ?: agent.department}"></p>
                 <h2 th:text="${agent.name}"></h2>
                 <p th:text="${agent.mission}"></p>
                 <p class="flag-plain" th:if="${agent.decides}">Recomenda seguir ou parar</p>

@@ -84,7 +84,7 @@ class BoardScreenTest extends ScreenTest {
                 crew.queue(venture.id(), "problem-scout", ""), new Money(100), Samples.market(), List.of());
         crew.markOutdated(run.id());
 
-        assertThat(html(page("/ventures/{id}", venture.id()))).contains("Desatualizada", "Refazer");
+        assertThat(html(page("/ventures/{id}", venture.id()))).contains("Desatualizada", "Refazer", "5 afirmações, 2 fatos sem comprovação");
     }
 
     @Test
