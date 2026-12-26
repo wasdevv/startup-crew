@@ -1,0 +1,10 @@
+{
+  "version": "2026-12-26",
+  "currency": "USD",
+  "webSearchMicros": 10000,
+  "models": {
+    "claude-opus-5-6": { "inputMicrosPerMillion": 4000000, "outputMicrosPerMillion": 20000000, "cacheReadMicrosPerMillion": 200000 },
+    "claude-opus-5-5": { "inputMicrosPerMillion": 4000000, "outputMicrosPerMillion": 20000000, "cacheReadMicrosPerMillion": 200000 },
+    "claude-sonnet-5-6": { "inputMicrosPerMillion": 2000000, "outputMicrosPerMillion": 10000000, "cacheReadMicrosPerMillion": 100000 }
+  }
+}
