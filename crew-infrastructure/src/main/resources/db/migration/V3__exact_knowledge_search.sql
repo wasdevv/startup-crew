@@ -1,0 +1,2 @@
+DROP INDEX document_chunks_embedding_idx;
+DROP INDEX document_chunks_search_idx;
