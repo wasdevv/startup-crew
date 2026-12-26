@@ -8,7 +8,9 @@ import java.util.UUID;
 
 public interface KnowledgeRepository {
 
-    void save(KnowledgeDocument document, List<EmbeddedChunk> chunks);
+    boolean save(KnowledgeDocument document, List<EmbeddedChunk> chunks);
+
+    void replaceByRun(KnowledgeDocument document, List<EmbeddedChunk> chunks);
 
     Optional<KnowledgeDocument> findByHash(UUID ventureId, String contentHash);
 
