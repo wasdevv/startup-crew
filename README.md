@@ -56,7 +56,7 @@ ANTHROPIC_API_KEY=sua-chave
 ```
 
 - Só a chave não liga o modelo real. Com `anthropic` e sem chave, a aplicação não sobe e explica o motivo.
-- O modelo padrão, `claude-opus-5-6`, exige que o provedor retenha os dados por 30 dias. Não envie documentos que não possam ficar guardados fora da sua máquina.
+- O modelo padrão, `claude-opus-5-6`, exige que o provedor retenha os dados por 30 dias. Conta com retenção zero, sem autorização para esse modelo, tem a chamada recusada. `CREW_LLM_MODEL=claude-opus-5-5` não tem essa exigência. Em qualquer caso, não envie documentos que não possam sair da sua máquina.
 - O teto de gasto da ideia é conferido antes de cada chamada. Com vários agentes ao mesmo tempo, o gasto pode passar do teto em até uma chamada por agente em andamento.
 
 ### Busca por significado com Ollama
