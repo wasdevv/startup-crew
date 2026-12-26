@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Pedido inválido')}"></head>
+<body>
+<main id="conteudo" class="page lost">
+    <h1>Pedido inválido</h1>
+    <p role="alert">O pedido tem um valor que não pode ser lido. Se você enviou um arquivo, troque o nome dele e tente de novo.</p>
+    <a class="primary" th:href="@{/ventures}">Ir para as ventures</a>
+</main>
+</body>
+</html>

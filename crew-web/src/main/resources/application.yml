@@ -43,6 +43,7 @@ server:
         secure: ${CREW_SECURE_COOKIE:false}
   tomcat:
     max-swallow-size: 40MB
+    max-part-header-size: 8KB
   error:
     include-message: never
     include-stacktrace: never
