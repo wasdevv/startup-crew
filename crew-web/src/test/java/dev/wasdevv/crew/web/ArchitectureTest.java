@@ -33,4 +33,9 @@ class ArchitectureTest {
             .that().haveSimpleNameEndingWith("Controller")
             .should().dependOnClassesThat().resideInAnyPackage("..crew.infrastructure..", "java.sql..")
             .allowEmptyShould(true);
+
+    @ArchTest
+    static final ArchRule controllersUseServicesInsteadOfRepositories = noClasses()
+            .that().haveSimpleNameEndingWith("Controller")
+            .should().dependOnClassesThat().haveSimpleNameEndingWith("Repository");
 }
