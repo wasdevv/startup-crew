@@ -15,7 +15,7 @@ O projeto precisa subir em outra máquina com poucos comandos, e todo PR precisa
 - **Modo simulado por padrão.** Ninguém gasta dinheiro só por subir o projeto. O modelo real exige duas escolhas: o provedor e a chave.
 - **Senhas sem padrão.** O compose para com uma mensagem se faltar alguma no `.env`. Senha de exemplo acaba em produção.
 - **Porta só em `127.0.0.1`, banco sem porta publicada.** Para expor na rede, ponha um proxy com HTTPS na frente e ligue `CREW_SECURE_COOKIE`.
-- **Container restrito:** usuário 10001, raiz somente leitura, sem capabilities, `/tmp` em memória. `stop_grace_period` de 40s cobre os 25s que o worker espera para encerrar.
+- **Container restrito:** usuário 10001, raiz somente leitura, sem capabilities, `/tmp` em memória. `stop_grace_period` de 60s cobre os 30s que o worker pode levar para encerrar, com folga para as conexões web.
 - **Healthcheck com `/dev/tcp` do bash**, porque a imagem JRE não garante `curl`.
 - **Teste ignorado é falha.** O script parte das classes `*IT.java` do código e exige um relatório sem `skipped` para cada uma. Assim, classe que nem rodou também é pega.
 - **Testes fora do build da imagem**, porque dependem de banco. Eles rodam no trabalho `verify`.
