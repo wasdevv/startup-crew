@@ -53,7 +53,7 @@ services:
     restart: unless-stopped
 
   ollama:
-    image: ollama/ollama:0.40.6
+    image: ollama/ollama:0.40.25
     profiles: [ollama]
     volumes:
       - ollama-models:/root/.ollama
@@ -65,7 +65,7 @@ services:
     restart: unless-stopped
 
   ollama-pull:
-    image: ollama/ollama:0.40.6
+    image: ollama/ollama:0.40.25
     profiles: [ollama]
     depends_on:
       ollama:
