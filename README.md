@@ -27,6 +27,8 @@ flowchart LR
 
 A aplicação sobe em **modo simulado**: as entregas são de demonstração, não pesquisa real, e nada é cobrado.
 
+O acesso é criado só na primeira subida: mudar `CREW_ADMIN_PASSWORD` depois não troca a senha de quem já existe. O mesmo vale para `CREW_DB_PASSWORD`, que o Postgres só lê ao criar o volume.
+
 `docker compose down` para tudo e mantém os dados. Com `-v`, os dados são apagados.
 
 ## Subir sem Docker
@@ -106,6 +108,7 @@ A primeira subida baixa o modelo `nomic-embed-text`. Para manter a escolha ao us
 | `crew.knowledge.ollama-timeout` | `60s` | Tempo máximo por chamada |
 | `crew.knowledge.max-file-size` | `10MB` | Tamanho máximo por arquivo |
 | `crew.knowledge.max-pages` | `300` | Páginas por documento |
+| `crew.knowledge.max-chunks` | `1000` | Trechos por documento |
 | `crew.worker.enabled` | `true` | Liga o processamento da fila |
 | `crew.worker.concurrency` | `4` | Agentes ao mesmo tempo |
 | `crew.worker.poll-interval` | `2s` | Intervalo de consulta da fila |

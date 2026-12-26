@@ -40,7 +40,7 @@ echo "ok: senha errada é recusada"
 
 target=$(login "$CREW_ADMIN_PASSWORD")
 [[ -n $target && $target != *login* ]] || fail "o acesso com a senha correta não funcionou"
-[[ $(request -o /dev/null -w '%{http_code}' "$target") == 200 ]] || fail "a tela inicial não abriu"
+[[ $(request -o /dev/null -w '%{http_code}' "$base/ventures") == 200 ]] || fail "a tela inicial não abriu"
 echo "ok: acesso e tela inicial"
 
 code=$(request -o /dev/null -w '%{http_code}' -X POST "$base/logout")
