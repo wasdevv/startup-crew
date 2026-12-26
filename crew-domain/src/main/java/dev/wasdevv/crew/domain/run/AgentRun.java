@@ -71,6 +71,12 @@ public record AgentRun(
         return with(RunStatus.CANCELLED, null, null, startedAt, now);
     }
 
+    public AgentRun renderedWith(String version) {
+        return new AgentRun(
+                id, ventureId, agentId, revision, status, inputs, feedback, version, stopReason, failureDetail,
+                createdAt, startedAt, finishedAt);
+    }
+
     private void require(RunStatus expected) {
         if (status != expected) {
             throw invalid();
