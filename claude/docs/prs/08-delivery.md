@@ -17,7 +17,7 @@ O projeto precisa subir em outra máquina com poucos comandos, e todo PR precisa
 - **Porta só em `127.0.0.1`, banco sem porta publicada.** Para expor na rede, ponha um proxy com HTTPS na frente e ligue `CREW_SECURE_COOKIE`.
 - **Container restrito:** usuário 10001, raiz somente leitura, sem capabilities, `/tmp` em memória. `stop_grace_period` de 60s cobre os 30s que o worker pode levar para encerrar, com folga para as conexões web.
 - **Healthcheck com `/dev/tcp` do bash**, porque a imagem JRE não garante `curl`.
-- **Teste ignorado é falha.** O script parte das classes `*IT.java` do código e exige um relatório sem `skipped` para cada uma. Assim, classe que nem rodou também é pega.
+- **Teste ignorado é falha.** O script parte das classes `*IT.java` do código e exige um relatório para cada uma, sem testes ignorados. Assim, classe que nem rodou também é pega. Só dois ignorados são aceitos, por nome: `OllamaEmbeddingLiveIT` e `LivePromptEvaluationIT`, que chamam modelos reais. Qualquer outro teste ignorado, unitário ou de banco, falha.
 - **Testes fora do build da imagem**, porque dependem de banco. Eles rodam no trabalho `verify`.
 - **Ollama em perfil opcional.** O `depends_on` com `required: false` só espera o download do modelo quando o perfil está ligado.
 

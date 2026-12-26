@@ -2,6 +2,8 @@
 
 Equipe de agentes que valida uma ideia de startup: cada agente pesquisa, entrega um documento com fontes conferidas e espera a sua aprovação antes de alimentar o próximo.
 
+![Painel de uma ideia, com os agentes e suas etapas](claude/docs/images/board-1440.png)
+
 ## Por que existe
 
 Modelos de linguagem escrevem análises de mercado convincentes mesmo sem ter evidência. Aqui, a aplicação confere cada citação: a fonte precisa existir e o trecho citado precisa estar nela. Um fato sem citação verificada aparece como não comprovado. Você decide o que passa adiante, e cada ideia tem um teto de gasto.
@@ -10,10 +12,10 @@ Os agentes trabalham nesta ordem:
 
 ```mermaid
 flowchart LR
-    P[problem-scout] --> B[buyer-calls]
-    P --> M[market-size]
-    P --> R[rival-check]
-    P --> D[go-or-no-go]
+    P[Investigador do problema] --> B[Conversas com compradores]
+    P --> M[Tamanho do mercado]
+    P --> R[Análise de concorrentes]
+    P --> D[Seguir ou parar]
     B --> D
     M --> D
     R --> D
@@ -109,6 +111,11 @@ A primeira subida baixa o modelo `nomic-embed-text`. Para manter a escolha ao us
 | `crew.knowledge.max-file-size` | `10MB` | Tamanho máximo por arquivo |
 | `crew.knowledge.max-pages` | `300` | Páginas por documento |
 | `crew.knowledge.max-chunks` | `1000` | Trechos por documento |
+| `crew.knowledge.chunk-size` | `1200` | Tamanho de cada trecho |
+| `crew.knowledge.chunk-overlap` | `200` | Parte repetida entre trechos vizinhos |
+| `crew.knowledge.search-limit` | `8` | Trechos devolvidos por busca |
+| `crew.knowledge.min-similarity` | vazio | Semelhança mínima. Vazio, usa o valor de cada modelo |
+| `crew.knowledge.min-term-coverage` | `0.6` | Parte mínima das palavras da busca que o trecho precisa ter |
 | `crew.worker.enabled` | `true` | Liga o processamento da fila |
 | `crew.worker.concurrency` | `4` | Agentes ao mesmo tempo |
 | `crew.worker.poll-interval` | `2s` | Intervalo de consulta da fila |
@@ -117,6 +124,8 @@ A primeira subida baixa o modelo `nomic-embed-text`. Para manter a escolha ao us
 | `crew.worker.shutdown-grace` | `25s` | Espera pelas execuções ao desligar |
 | `crew.worker.max-backoff` | `30s` | Espera máxima após erros seguidos |
 | `crew.prompts.directory` | vazio | Pasta que substitui o catálogo de agentes embutido |
+| `crew.admin.email`, `crew.admin.password` | obrigatórias | Use `CREW_ADMIN_EMAIL` e `CREW_ADMIN_PASSWORD` |
+| `crew.web.time-zone` | `America/Sao_Paulo` | Use `CREW_TIME_ZONE` |
 | `crew.web.login.max-per-account` | `5` | Tentativas de acesso por conta na janela |
 | `crew.web.login.max-per-address` | `30` | Tentativas por endereço na janela |
 | `crew.web.login.window` | `15m` | Janela do bloqueio de acesso |
@@ -152,7 +161,7 @@ CREW_TEST_JDBC_URL=jdbc:postgresql://localhost:5432/crew_test CREW_TEST_DB_PASSW
 scripts/check-integration-tests.sh
 ```
 
-Use um banco só para testes: eles apagam o schema. Sem `CREW_TEST_JDBC_URL`, os testes de banco são ignorados, e o segundo comando acusa isso. `make help` lista os atalhos.
+Use um banco só para testes: eles apagam o schema. Sem `CREW_TEST_JDBC_URL`, os testes de banco são ignorados, e o segundo comando acusa isso. Ele só aceita dois ignorados, os que chamam um modelo de verdade: `OllamaEmbeddingLiveIT` (liga com `CREW_OLLAMA_URL`) e `LivePromptEvaluationIT` (liga com `CREW_EVAL_LIVE=true`). `make help` lista os atalhos.
 
 ## Limites conhecidos
 
