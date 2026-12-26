@@ -7,7 +7,6 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import javax.sql.DataSource;
 import org.flywaydb.core.Flyway;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -30,6 +29,7 @@ public final class TestDatabase {
         config.setPassword(password());
         config.setMaximumPoolSize(20);
         config.setMinimumIdle(0);
+        config.setConnectionTimeout(10_000);
         HikariDataSource pool = new HikariDataSource(config);
         recreateSchema(pool);
         Flyway.configure().dataSource(pool).load().migrate();
@@ -111,12 +111,11 @@ public final class TestDatabase {
 
     private void truncate() {
         String tables = jdbc.sql("""
-                        SELECT quote_ident(tablename) FROM pg_tables
+                        SELECT string_agg(quote_ident(tablename), ', ') FROM pg_tables
                         WHERE schemaname = 'public' AND tablename <> 'flyway_schema_history'
                         """)
                 .query(String.class)
-                .stream()
-                .collect(Collectors.joining(", "));
+                .single();
         jdbc.sql("TRUNCATE " + tables + " RESTART IDENTITY CASCADE").update();
     }
 
