@@ -1,0 +1,10 @@
+department: idea
+position: 3
+name: Tamanho de mercado
+mission: Estimar quantos clientes pagariam e quanto isso vale, com a conta à mostra.
+dependsOn: [problem-scout]
+tools: [search_knowledge, web_search, web_fetch]
+effort: high
+maxTurns: 12
+promptVersion: 1
+decides: false
