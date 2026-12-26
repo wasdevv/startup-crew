@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Entrar')}"></head>
+<body class="entry">
+<main class="entry-form">
+    <h1>Startup Crew</h1>
+    <p class="lead">Uma equipe de agentes pesquisa a sua ideia. Nenhuma etapa avança sem a sua aprovação.</p>
+    <p class="message problem" role="alert" th:if="${param.error}">E-mail ou senha incorretos.</p>
+    <p class="message problem" role="alert" th:if="${param.locked}">Muitas tentativas seguidas. Espere alguns minutos e tente de novo.</p>
+    <p class="message notice" role="status" th:if="${param.logout}">Você saiu da sua conta.</p>
+    <p class="message notice" role="status" th:if="${param.expired}">Sua sessão terminou. Entre de novo para continuar.</p>
+    <form method="post" th:action="@{/login}">
+        <div class="field">
+            <label for="email">E-mail</label>
+            <input id="email" name="email" type="email" autocomplete="username" maxlength="254" required autofocus>
+        </div>
+        <div class="field">
+            <label for="password">Senha</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="primary" type="submit">Entrar</button>
+    </form>
+</main>
+<svg class="entry-map" viewBox="0 0 700 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g class="rails">
+        <path class="c0" d="M-20 160 H150 L230 240 V400"/>
+        <path class="c1" d="M230 400 V480 L330 580 H460 L540 660 H720"/>
+        <path class="c2" d="M230 400 H400 L480 320 V-20"/>
+        <path class="c3" d="M230 400 L70 560 V820"/>
+        <path class="c4" d="M480 180 H590 L640 130 H720"/>
+    </g>
+    <g class="c0" transform="translate(110 160)"><g th:replace="~{fragments :: stop('approved')}"></g></g>
+    <g class="c1" transform="translate(230 400) scale(1.6)"><g th:replace="~{fragments :: stop('review')}"></g></g>
+    <g class="c1" transform="translate(400 580)"><g th:replace="~{fragments :: stop('ready')}"></g></g>
+    <g class="c1" transform="translate(620 660)"><g th:replace="~{fragments :: stop('blocked')}"></g></g>
+    <g class="c2" transform="translate(480 180)"><g th:replace="~{fragments :: stop('ready')}"></g></g>
+    <g class="c3" transform="translate(70 650)"><g th:replace="~{fragments :: stop('ready')}"></g></g>
+</svg>
+</body>
+</html>

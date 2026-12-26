@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Nova venture')}"></head>
+<body>
+<header th:replace="~{fragments :: top('ventures')}"></header>
+<main id="conteudo" class="page narrow">
+    <div class="title"><h1>Nova venture</h1></div>
+    <th:block th:replace="~{fragments :: messages}"></th:block>
+    <form class="stack" method="post" th:action="@{/ventures}">
+        <div class="field">
+            <label for="name">Nome</label>
+            <input id="name" name="name" type="text" maxlength="120" required autocomplete="off" th:value="${form.name}">
+        </div>
+        <div class="field">
+            <label for="pitch">A ideia</label>
+            <p class="hint" id="pitch-hint">Diga quem tem o problema, como resolve hoje e o que você propõe. Quanto mais concreto, melhor a pesquisa.</p>
+            <textarea id="pitch" name="pitch" rows="8" maxlength="4000" required aria-describedby="pitch-hint" th:text="${form.pitch}"></textarea>
+        </div>
+        <div class="field">
+            <label for="market">Mercado <span class="optional">opcional</span></label>
+            <input id="market" name="market" type="text" maxlength="200" aria-describedby="market-hint" th:value="${form.market}">
+            <p class="hint" id="market-hint">País, região ou setor. Exemplo: clínicas veterinárias no Sul do Brasil.</p>
+        </div>
+        <div class="field">
+            <label for="budget">Teto de gasto</label>
+            <div class="money"><span aria-hidden="true">US$</span><input id="budget" name="budget" type="text" inputmode="decimal" maxlength="12" required aria-describedby="budget-hint" th:value="${form.budget}"></div>
+            <p class="hint" id="budget-hint">Em dólares, somando todos os agentes. Ao atingir o teto, a equipe para.</p>
+        </div>
+        <div class="field">
+            <label for="extraInstructions">Instruções extras <span class="optional">opcional</span></label>
+            <textarea id="extraInstructions" name="extraInstructions" rows="4" maxlength="2000" aria-describedby="extra-hint" th:text="${form.extraInstructions}"></textarea>
+            <p class="hint" id="extra-hint">Valem para todos os agentes desta venture.</p>
+        </div>
+        <div class="actions">
+            <button class="primary" type="submit">Criar venture</button>
+            <a th:href="@{/ventures}">Cancelar</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>
