@@ -1,0 +1,68 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "summary", "sections", "metrics", "claims", "openQuestions"],
+  "properties": {
+    "title": { "type": "string", "description": "Título curto da entrega." },
+    "summary": { "type": "string", "description": "Resumo em poucas frases, com a conclusão primeiro." },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["heading", "body"],
+        "properties": {
+          "heading": { "type": "string" },
+          "body": { "type": "string" }
+        }
+      }
+    },
+    "metrics": {
+      "type": "array",
+      "description": "Números relevantes. Lista vazia quando não houver número sustentado.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "value", "basis"],
+        "properties": {
+          "label": { "type": "string" },
+          "value": { "type": "string" },
+          "basis": { "type": "string", "description": "De onde vem o número ou como foi calculado." }
+        }
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "kind", "citations"],
+        "properties": {
+          "text": { "type": "string" },
+          "kind": {
+            "type": "string",
+            "enum": ["FACT", "ASSUMPTION", "UNKNOWN"],
+            "description": "FACT exige citação de fonte com texto lido. ASSUMPTION é hipótese. UNKNOWN é o que não foi possível saber."
+          },
+          "citations": {
+            "type": "array",
+            "description": "Lista vazia quando não houver fonte.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["sourceRef", "quote"],
+              "properties": {
+                "sourceRef": {
+                  "type": "string",
+                  "description": "Referência devolvida por search_knowledge, como S1, ou a URL exata da página lida com web_fetch. Um resultado de web_search sozinho não comprova um fato: abra a página antes de citar."
+                },
+                "quote": { "type": "string", "description": "Trecho copiado literalmente da fonte." }
+              }
+            }
+          }
+        }
+      }
+    },
+    "openQuestions": { "type": "array", "items": { "type": "string" } }
+  }
+}
