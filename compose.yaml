@@ -2,7 +2,7 @@ name: startup-crew
 
 services:
   db:
-    image: pgvector/pgvector:0.8.1-pg17
+    image: pgvector/pgvector:1.0.0-pg17
     environment:
       POSTGRES_DB: startup_crew
       POSTGRES_USER: startup_crew
