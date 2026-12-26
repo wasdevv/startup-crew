@@ -1,0 +1,69 @@
+{
+  "problem-scout": {
+    "title": "Problema e público",
+    "query": "problema do cliente e como ele resolve hoje",
+    "summary": "Roteiro para descobrir se o problema existe e para quem ele pesa mais.",
+    "sections": [
+      { "heading": "Problema a investigar", "body": "Descreva a última vez em que o cliente passou pelo problema, o que ele fez e quanto isso custou em tempo ou dinheiro." },
+      { "heading": "Quem sente mais", "body": "Separe quem usa, quem decide e quem paga. O grupo inicial deve ser pequeno e fácil de encontrar." },
+      { "heading": "Sinais que derrubam a ideia", "body": "O cliente não lembra de um caso recente, não tentou resolver ou considera a solução atual suficiente." }
+    ],
+    "metrics": [ { "label": "Frequência do problema", "value": "Não medida", "basis": "Precisa de entrevistas" } ],
+    "assumptions": ["O problema acontece com frequência suficiente para alguém pagar pela solução."],
+    "unknowns": ["Não se sabe quanto o cliente gasta hoje para contornar o problema."],
+    "openQuestions": ["Qual grupo de clientes sente o problema toda semana?", "O que eles já tentaram?"]
+  },
+  "buyer-calls": {
+    "title": "Roteiro de conversas com compradores",
+    "query": "clientes, entrevistas e processo de compra",
+    "summary": "Plano de entrevistas para ouvir compradores sem vender a ideia.",
+    "sections": [
+      { "heading": "Quem procurar", "body": "Pessoas que passaram pelo problema recentemente e participam da decisão de compra." },
+      { "heading": "Perguntas", "body": "Conte a última vez que isso aconteceu. O que você fez? Quanto tempo levou? Quem mais participou? O que já pagou para resolver?" },
+      { "heading": "Como registrar", "body": "Anote as palavras do entrevistado, separe fato de opinião e envie as notas para a base de conhecimento." }
+    ],
+    "metrics": [ { "label": "Entrevistas analisadas", "value": "Nenhuma", "basis": "O modo de demonstração não faz entrevistas" } ],
+    "assumptions": ["Quem sente o problema também influencia a compra."],
+    "unknowns": ["Não se sabe quem aprova o gasto nem quanto tempo a decisão leva."],
+    "openQuestions": ["Quem são as primeiras pessoas que aceitam conversar?"]
+  },
+  "market-size": {
+    "title": "Tamanho de mercado",
+    "query": "número de clientes, preço e mercado",
+    "summary": "Método para calcular o mercado de baixo para cima. Nenhum número foi estimado.",
+    "sections": [
+      { "heading": "Conta proposta", "body": "Número de clientes que podem ser alcançados, vezes o preço anual, vezes a parcela que pode comprar no período." },
+      { "heading": "Dados que faltam", "body": "Contagem de clientes em fonte pública, preço testado com compradores e capacidade de venda da equipe." }
+    ],
+    "metrics": [ { "label": "Mercado alcançável", "value": "Não calculado", "basis": "Faltam contagem de clientes e preço testado" } ],
+    "assumptions": ["O preço pode ser cobrado por ano e por cliente."],
+    "unknowns": ["Não se sabe quantos clientes existem no recorte inicial."],
+    "openQuestions": ["Qual fonte pública conta os clientes desse recorte?"]
+  },
+  "rival-check": {
+    "title": "Concorrentes e alternativas",
+    "query": "concorrentes e alternativas usadas hoje",
+    "summary": "Quadro para comparar alternativas. Nenhum concorrente foi pesquisado.",
+    "sections": [
+      { "heading": "Tipos de alternativa", "body": "Produto direto, produto adaptado, planilha ou processo manual, contratar alguém e não fazer nada." },
+      { "heading": "O que comparar", "body": "Público, preço publicado, tempo para começar a usar, reclamações recorrentes e custo de troca." }
+    ],
+    "metrics": [ { "label": "Concorrentes verificados", "value": "Nenhum", "basis": "O modo de demonstração não acessa a web" } ],
+    "assumptions": ["Parte dos clientes resolve o problema com processo manual."],
+    "unknowns": ["Não se sabe quais produtos os clientes já avaliaram."],
+    "openQuestions": ["Por que quem testou uma alternativa parou de usar?"]
+  },
+  "go-or-no-go": {
+    "title": "Decisão: seguir ou parar",
+    "query": "evidências sobre problema, compradores, mercado e concorrentes",
+    "summary": "Faltam evidências para decidir. Uma simulação não sustenta seguir nem parar.",
+    "sections": [
+      { "heading": "O que precisa estar comprovado", "body": "Problema frequente, comprador identificado, preço aceito em conversa real e alternativa atual insuficiente." },
+      { "heading": "Próximo passo", "body": "Fazer as entrevistas do roteiro, registrar as notas na base e rodar a equipe com um modelo real." }
+    ],
+    "metrics": [ { "label": "Evidência coletada", "value": "Insuficiente", "basis": "As etapas anteriores podem ser simuladas" } ],
+    "assumptions": ["As entrevistas podem ser feitas antes de construir o produto."],
+    "unknowns": ["Não se sabe se alguém pagaria pela solução."],
+    "openQuestions": ["Qual resultado das entrevistas faria você desistir da ideia?"]
+  }
+}
