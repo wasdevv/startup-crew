@@ -46,6 +46,15 @@ public final class Formats {
         return known.micros() == 0 ? "custo desconhecido" : "ao menos " + money(known);
     }
 
+    public String cost(Money known, boolean partial, boolean includesReported) {
+        String text = cost(known, partial);
+        return includesReported ? text + " (inclui valor informado)" : text;
+    }
+
+    public String exact(Money value) {
+        return "US$ " + decimal(value, "#,##0.00####");
+    }
+
     public String dateTime(Instant at) {
         return at == null ? "" : dateTime.format(at).replace(".", "");
     }

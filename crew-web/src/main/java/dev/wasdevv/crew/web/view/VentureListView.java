@@ -41,7 +41,8 @@ public record VentureListView(List<Item> items, int page, long pages, long total
                     agents,
                     overview.activeRuns(),
                     SpendingView.of(
-                            new Spending(overview.spent(), overview.spentPartial()),
+                            new Spending(
+                                    overview.spent(), overview.spentPartial(), overview.spentIncludesReported()),
                             overview.venture().budget(),
                             formats),
                     formats.dateTime(overview.venture().createdAt()),

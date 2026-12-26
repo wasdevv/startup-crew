@@ -2,6 +2,7 @@ package dev.wasdevv.crew.web.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.wasdevv.crew.application.cost.CostService;
 import dev.wasdevv.crew.application.crew.CrewService;
 import dev.wasdevv.crew.application.crew.RunExecutor;
 import dev.wasdevv.crew.application.knowledge.KnowledgeService;
@@ -43,7 +44,7 @@ class ExecutionConfigTest {
         RunWorker[] worker = new RunWorker[1];
         context.run(started -> {
             assertThat(started).hasSingleBean(VentureService.class).hasSingleBean(CrewService.class);
-            assertThat(started).hasSingleBean(RunExecutor.class);
+            assertThat(started).hasSingleBean(RunExecutor.class).hasSingleBean(CostService.class);
             assertThat(started.getBean(RunDispatcher.class)).isSameAs(started.getBean(RunWorker.class));
             worker[0] = started.getBean(RunWorker.class);
             assertThat(worker[0].isRunning()).isTrue();

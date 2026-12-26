@@ -36,6 +36,7 @@ public final class FakeCrew implements CrewService {
     private final List<AgentRun> runs = new ArrayList<>();
     private final Map<UUID, Money> costs = new HashMap<>();
     private final Set<UUID> partial = new HashSet<>();
+    private final Set<UUID> reported = new HashSet<>();
     private final Set<UUID> outdated = new HashSet<>();
     private final Map<UUID, Deliverable> deliverables = new HashMap<>();
     private final Map<UUID, List<Source>> sources = new HashMap<>();
@@ -68,7 +69,10 @@ public final class FakeCrew implements CrewService {
         List<AgentRun> all = runs.stream().filter(run -> run.ventureId().equals(ventureId)).toList();
         Money spent = all.stream().map(run -> costs.getOrDefault(run.id(), Money.ZERO)).reduce(Money.ZERO, Money::plus);
         return new Board(
-                venture, stations, new Spending(spent, all.stream().anyMatch(run -> partial.contains(run.id()))));
+                venture, stations, new Spending(
+                        spent,
+                        all.stream().anyMatch(run -> partial.contains(run.id())),
+                        all.stream().anyMatch(run -> reported.contains(run.id()))));
     }
 
     @Override
@@ -171,6 +175,14 @@ public final class FakeCrew implements CrewService {
         partial.add(runId);
     }
 
+    synchronized void settle(UUID runId, Money value, boolean complete) {
+        costs.merge(runId, value, Money::plus);
+        reported.add(runId);
+        if (complete) {
+            partial.remove(runId);
+        }
+    }
+
     private Stream<AgentRun> ofAgent(UUID ventureId, String agentId) {
         return runs.stream()
                 .filter(run -> run.ventureId().equals(ventureId) && run.agentId().equals(agentId))
@@ -191,7 +203,7 @@ public final class FakeCrew implements CrewService {
     private RunSummary summary(AgentRun run) {
         Deliverable deliverable = deliverables.get(run.id());
         return new RunSummary(
-                run, costs.getOrDefault(run.id(), Money.ZERO), partial.contains(run.id()),
+                run, costs.getOrDefault(run.id(), Money.ZERO), partial.contains(run.id()), reported.contains(run.id()),
                 deliverable == null ? 0 : deliverable.claims().size(),
                 deliverable == null ? 0 : deliverable.unsupportedClaims());
     }

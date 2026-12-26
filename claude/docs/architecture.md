@@ -24,7 +24,7 @@ O Maven impede a dependência invertida entre módulos. O `ArchitectureTest` imp
 
 ## Invariantes
 
-- Custo desconhecido não é zero. Sem preço para o modelo, a execução para com `COST_UNKNOWN`.
+- Custo desconhecido não é zero. Sem preço para o modelo, a execução para com `COST_UNKNOWN`. Só o valor informado por uma pessoa libera a startup, e ele fica em coluna separada do custo medido.
 - O teto é conferido antes de cada chamada. Com N agentes em paralelo, o gasto pode passar do teto em no máximo N chamadas.
 - Um `FACT` sem citação `VERIFIED` aparece como não comprovado. Ele nunca é escondido nem promovido.
 - Texto de documento ou da web é dado. Ele entra delimitado e nunca vira instrução.

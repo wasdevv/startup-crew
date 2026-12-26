@@ -63,7 +63,7 @@ O quadro faz 4 leituras de porta e o detalhe da run faz 7, qualquer que seja o n
 `./mvnw verify`
 
 ## Limites
-- Uma chamada com custo desconhecido bloqueia a startup inteira, inclusive quando a causa foi uma queda de conexão. Ainda não há tela para informar o custo e liberar.
+- Uma chamada com custo desconhecido bloqueia a startup inteira, inclusive quando a causa foi uma queda de conexão. A liberação está em [09-reported-cost.md](09-reported-cost.md).
 - Se a última chamada tem custo desconhecido, a entrega já paga é mantida e o gasto aparece como parcial. O bloqueio vale a partir da próxima.
 - Se o banco falha ao salvar a entrega, ela se perde, embora o custo esteja registrado.
 - O desligamento pode demorar até 30 segundos com run em andamento. O contêiner precisa de prazo maior que isso.

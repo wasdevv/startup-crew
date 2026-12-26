@@ -1,0 +1,95 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.1-pg17
+        env:
+          POSTGRES_DB: crew_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: crew_ci
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d crew_test"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      CREW_TEST_JDBC_URL: jdbc:postgresql://localhost:5432/crew_test
+      CREW_TEST_DB_USER: postgres
+      CREW_TEST_DB_PASSWORD: crew_ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build e testes
+        run: ./mvnw -B verify
+      - name: Nenhum teste de integração ignorado
+        run: scripts/check-integration-tests.sh
+      - name: Relatórios de teste
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: test-reports
+          path: |
+            crew-*/target/surefire-reports/
+            crew-*/target/site/jacoco/
+          if-no-files-found: ignore
+
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Senhas descartáveis
+        run: |
+          umask 077
+          {
+            echo "CREW_DB_PASSWORD=$(openssl rand -hex 16)"
+            echo "CREW_ADMIN_EMAIL=ci@example.com"
+            echo "CREW_ADMIN_PASSWORD=$(openssl rand -hex 16)"
+          } > .env
+      - name: Construir a imagem
+        run: docker compose build --build-arg REVISION="$GITHUB_SHA" app
+      - name: Subir
+        run: docker compose up -d --wait --wait-timeout 180
+      - name: Container saudável e restrito
+        run: |
+          id=$(docker compose ps -q app)
+          test "$(docker inspect -f '{{.State.Health.Status}}' "$id")" = healthy
+          test "$(docker inspect -f '{{.Config.User}}' "$id")" = 10001
+          test "$(docker inspect -f '{{.HostConfig.ReadonlyRootfs}}' "$id")" = true
+          test "$(docker compose port app 8090)" = 127.0.0.1:8090
+      - name: Acesso de ponta a ponta
+        run: |
+          set -a
+          . ./.env
+          set +a
+          scripts/smoke.sh
+      - name: Logs em caso de falha
+        if: failure()
+        run: docker compose logs --no-color --tail 300
+      - name: Desligar
+        if: always()
+        run: docker compose down -v

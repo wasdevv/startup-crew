@@ -93,13 +93,15 @@ public final class JdbcVentureRepository implements VentureRepository {
                                    count(*) FILTER (WHERE status IN ('QUEUED', 'RUNNING', 'AWAITING_REVIEW')) AS active
                             FROM agent_runs WHERE venture_id IN (SELECT id FROM page) GROUP BY venture_id
                         ), costs AS (
-                            SELECT venture_id, sum(cost_micros)::bigint AS known,
-                                   count(*) > count(cost_micros) AS partial
+                            SELECT venture_id, sum(coalesce(cost_micros, reported_cost_micros))::bigint AS known,
+                                   count(*) > count(coalesce(cost_micros, reported_cost_micros)) AS partial,
+                                   count(reported_cost_micros) > 0 AS includes_reported
                             FROM llm_calls WHERE venture_id IN (SELECT id FROM page) GROUP BY venture_id
                         )
                         SELECT total.ventures AS total, page.*,
                                coalesce(runs.approved, 0) AS approved, coalesce(runs.active, 0) AS active,
-                               coalesce(costs.known, 0) AS known, coalesce(costs.partial, false) AS partial
+                               coalesce(costs.known, 0) AS known, coalesce(costs.partial, false) AS partial,
+                               coalesce(costs.includes_reported, false) AS includes_reported
                         FROM (SELECT count(*) AS ventures FROM ventures WHERE owner_id = :ownerId) total
                         LEFT JOIN page ON true
                         LEFT JOIN runs ON runs.venture_id = page.id
@@ -117,7 +119,8 @@ public final class JdbcVentureRepository implements VentureRepository {
                                 row.getInt("approved"),
                                 row.getInt("active"),
                                 new Money(row.getLong("known")),
-                                row.getBoolean("partial")));
+                                row.getBoolean("partial"),
+                                row.getBoolean("includes_reported")));
                     }
                 });
         return new Page<>(items, page, size, total.get());

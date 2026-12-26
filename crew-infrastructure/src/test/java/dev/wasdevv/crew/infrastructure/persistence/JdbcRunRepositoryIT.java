@@ -252,7 +252,7 @@ class JdbcRunRepositoryIT {
                 .containsExactly("customer", "customer-research", "market");
         assertThat(summaries.get(0).cost()).isEqualTo(Money.ZERO);
         assertThat(summaries.get(0).costPartial()).isFalse();
-        assertThat(summaries.get(2)).isEqualTo(new RunSummary(latest, new Money(200), true, 2, 1));
+        assertThat(summaries.get(2)).isEqualTo(new RunSummary(latest, new Money(200), true, false, 2, 1));
         assertThat(runs.history(venture, "market")).extracting(summary -> summary.run().revision())
                 .containsExactly(2, 1);
         assertThat(runs.approved(venture)).extracting(AgentRun::id).containsExactly(input, other);

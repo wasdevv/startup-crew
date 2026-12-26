@@ -1,5 +1,7 @@
 package dev.wasdevv.crew.web.config;
 
+import dev.wasdevv.crew.application.cost.CostService;
+import dev.wasdevv.crew.application.cost.DefaultCostService;
 import dev.wasdevv.crew.application.crew.CrewService;
 import dev.wasdevv.crew.application.crew.DefaultCrewService;
 import dev.wasdevv.crew.application.crew.DefaultRunExecutor;
@@ -33,6 +35,12 @@ public class ExecutionConfig {
     @Bean
     VentureService ventureService(VentureRepository ventures, Transactions transactions) {
         return new DefaultVentureService(ventures, transactions, clock);
+    }
+
+    @Bean
+    CostService costService(
+            VentureRepository ventures, CostLedger ledger, RunEvents events, Transactions transactions) {
+        return new DefaultCostService(ventures, ledger, events, transactions, clock);
     }
 
     @Bean
