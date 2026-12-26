@@ -22,7 +22,7 @@
         <span>Startup Crew</span>
     </a>
     <nav aria-label="Principal">
-        <a th:href="@{/ventures}" th:attr="aria-current=${section == 'ventures' ? 'page' : null}">Ventures</a>
+        <a th:href="@{/ventures}" th:attr="aria-current=${section == 'ventures' ? 'page' : null}">Startups</a>
         <a th:href="@{/agents}" th:attr="aria-current=${section == 'agents' ? 'page' : null}">Agentes</a>
     </nav>
     <form class="leave" method="post" th:action="@{/logout}">
@@ -31,7 +31,7 @@
     </form>
 </header>
 
-<nav class="tabs" aria-label="Venture" th:fragment="tabs(id, current)">
+<nav class="tabs" aria-label="Startup" th:fragment="tabs(id, current)">
     <a th:href="@{/ventures/{id}(id=${id})}" th:attr="aria-current=${current == 'board' ? 'page' : null}">Painel</a>
     <a th:href="@{/ventures/{id}/documents(id=${id})}" th:attr="aria-current=${current == 'documents' ? 'page' : null}">Documentos</a>
     <a th:href="@{/ventures/{id}/settings(id=${id})}" th:attr="aria-current=${current == 'settings' ? 'page' : null}">Configurações</a>

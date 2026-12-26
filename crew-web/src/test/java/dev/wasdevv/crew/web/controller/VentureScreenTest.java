@@ -31,7 +31,7 @@ class VentureScreenTest extends ScreenTest {
     void emptyListInvitesToCreate() throws Exception {
         ventures.clear();
 
-        assertThat(html(page("/ventures"))).contains("Nenhuma ideia em teste", "Criar a primeira venture");
+        assertThat(html(page("/ventures"))).contains("Nenhuma ideia em teste", "Criar a primeira startup");
     }
 
     @Test
