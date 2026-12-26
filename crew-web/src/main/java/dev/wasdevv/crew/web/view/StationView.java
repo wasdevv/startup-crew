@@ -53,7 +53,8 @@ public record StationView(
                 startAction != null && !settled,
                 run.map(AgentRun::id).orElse(null),
                 run.map(AgentRun::revision).orElse(0),
-                station.latest().map(latest -> formats.cost(latest.cost(), latest.costPartial())).orElse(null),
+                station.latest().map(latest -> formats.cost(
+                        latest.cost(), latest.costPartial(), latest.costIncludesReported())).orElse(null),
                 station.latest().map(RunSummary::claims).orElse(0L),
                 station.latest().map(RunSummary::unsupportedClaims).orElse(0L),
                 run.map(AgentRun::stopReason).map(Enum::name).orElse(null),

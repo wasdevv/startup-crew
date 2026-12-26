@@ -1,18 +1,25 @@
 package dev.wasdevv.crew.web.controller;
 
+import dev.wasdevv.crew.application.cost.CostService;
 import dev.wasdevv.crew.application.port.AgentCatalogSource;
+import dev.wasdevv.crew.application.port.UncostedCall;
 import dev.wasdevv.crew.application.venture.VentureService;
 import dev.wasdevv.crew.application.venture.VentureService.NewVenture;
 import dev.wasdevv.crew.domain.DomainException;
+import dev.wasdevv.crew.domain.catalog.AgentDefinition;
 import dev.wasdevv.crew.domain.venture.Venture;
 import dev.wasdevv.crew.web.security.CrewUser;
 import dev.wasdevv.crew.web.view.BudgetInput;
+import dev.wasdevv.crew.web.view.CostCallView;
 import dev.wasdevv.crew.web.view.Formats;
 import dev.wasdevv.crew.web.view.Problems;
 import dev.wasdevv.crew.web.view.TypedText;
 import dev.wasdevv.crew.web.view.VentureListView;
 import dev.wasdevv.crew.web.view.VentureView;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -33,13 +40,19 @@ public final class VentureController {
     private static final int LAST_PAGE = 100_000;
 
     private final VentureService ventures;
+    private final CostService costs;
     private final AgentCatalogSource catalog;
     private final Formats formats;
     private final Problems problems;
 
     public VentureController(
-            VentureService ventures, AgentCatalogSource catalog, Formats formats, Problems problems) {
+            VentureService ventures,
+            CostService costs,
+            AgentCatalogSource catalog,
+            Formats formats,
+            Problems problems) {
         this.ventures = ventures;
+        this.costs = costs;
         this.catalog = catalog;
         this.formats = formats;
         this.problems = problems;
@@ -89,6 +102,7 @@ public final class VentureController {
         model.addAttribute("venture", VentureView.of(venture));
         model.addAttribute("budget", formats.budgetInput(venture.budget()));
         model.addAttribute("extraInstructions", venture.extraInstructions());
+        model.addAllAttributes(costLists(id, user));
         return "venture/settings";
     }
 
@@ -110,7 +124,17 @@ public final class VentureController {
             retry.addObject("budget", budget);
             retry.addObject("extraInstructions", extraInstructions);
             retry.addObject("problem", problems.describe(problem));
+            retry.addAllObjects(costLists(id, user));
             return retry;
         }
+    }
+
+    private Map<String, List<CostCallView>> costLists(UUID id, CrewUser user) {
+        List<UncostedCall> calls = costs.uncosted(id, user.id());
+        Map<String, String> names = catalog.catalog().all().stream()
+                .collect(Collectors.toMap(AgentDefinition::id, AgentDefinition::name));
+        return Map.of(
+                "uncosted", CostCallView.pending(calls, names, formats),
+                "reported", CostCallView.reported(calls, names, formats));
     }
 }

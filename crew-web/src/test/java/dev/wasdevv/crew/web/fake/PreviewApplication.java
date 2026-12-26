@@ -54,10 +54,16 @@ public final class PreviewApplication {
 
         Venture stopped = add(ventures, owner, "Estoque de peças usadas", "Oficinas compram peças usadas por telefone, sem saber o que existe perto. Um catálogo compartilhado mostra o estoque de desmanches legalizados.", 1, 0, 5_020_000);
         AgentRun scout = crew.approved(crew.queue(stopped.id(), "problem-scout", ""), new Money(3_120_000), Samples.market(), Samples.sources());
-        crew.markPartial(scout.id());
+        context.getBean(FakeCosts.class).addUnknown(scout);
         AgentRun buyers = crew.approved(crew.queue(stopped.id(), "buyer-calls", ""), new Money(1_100_000), Samples.market(), Samples.sources());
         crew.markOutdated(buyers.id());
         crew.fail(crew.queue(stopped.id(), "market-size", ""), StopReason.BUDGET_EXHAUSTED, "Gasto de US$ 5,02 para um teto de US$ 5,00.", new Money(800_000));
+
+        Venture cut = add(ventures, owner, "Aluguel de ferramentas", "Vizinhos alugam furadeira, serra e escada por dia.", 0, 0, 310_000);
+        FakeCosts costs = context.getBean(FakeCosts.class);
+        AgentRun lost = crew.fail(crew.queue(cut.id(), "problem-scout", ""), StopReason.PROVIDER_ERROR, "", new Money(310_000));
+        costs.report(cut.id(), owner, costs.addUnknown(lost), new Money(12_300));
+        costs.addUnknown(lost);
 
         Venture done = add(ventures, owner, "Marmita por assinatura", "Escritórios pequenos querem almoço previsível sem refeitório.", 5, 0, 2_300_000);
         for (String agent : List.of("problem-scout", "buyer-calls", "market-size", "rival-check")) {
@@ -65,13 +71,13 @@ public final class PreviewApplication {
         }
         crew.submit(crew.queue(done.id(), "go-or-no-go", ""), new Money(460_000), Samples.decision(), List.of());
         add(ventures, owner, "Reforço escolar em grupo", "Pais dividem um professor particular entre três ou quatro alunos da mesma rua.", 0, 0, 0);
-        System.out.println("PREVIEW " + agenda.id() + " " + stopped.id() + " " + done.id() + " " + ventures.all().getLast().id());
+        System.out.println("PREVIEW " + agenda.id() + " " + stopped.id() + " " + done.id() + " " + cut.id() + " " + ventures.all().getLast().id());
     }
 
     private static Venture add(
             FakeVentures ventures, UUID owner, String name, String pitch, int approved, int active, long spent) {
         return ventures.add(new VentureOverview(
                 new Venture(UUID.randomUUID(), owner, name, pitch, "Brasil", Money.ofCents(500), "", Instant.now()),
-                approved, active, new Money(spent), spent > 5_000_000));
+                approved, active, new Money(spent), spent > 5_000_000, false));
     }
 }

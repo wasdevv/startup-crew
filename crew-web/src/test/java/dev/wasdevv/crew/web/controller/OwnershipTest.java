@@ -29,7 +29,8 @@ class OwnershipTest extends ScreenTest {
     @ParameterizedTest
     @ValueSource(strings = {
         "/start-ready", "/agents/market-size/start", "/runs/{run}/approve", "/runs/{run}/cancel",
-        "/runs/{run}/changes?feedback=x", "/settings?budget=9,00", "/documents/{run}/delete"
+        "/runs/{run}/changes?feedback=x", "/settings?budget=9,00", "/documents/{run}/delete",
+        "/calls/1/cost?value=1"
     })
     void strangersCannotWrite(String path) throws Exception {
         AgentRun run = submitted();

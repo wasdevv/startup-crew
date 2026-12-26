@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('Nova venture')}"></head>
+<head th:replace="~{fragments :: head('Nova startup')}"></head>
 <body>
 <header th:replace="~{fragments :: top('ventures')}"></header>
 <main id="conteudo" class="page narrow">
-    <div class="title"><h1>Nova venture</h1></div>
+    <div class="title"><h1>Nova startup</h1></div>
     <th:block th:replace="~{fragments :: messages}"></th:block>
     <form class="stack" method="post" th:action="@{/ventures}">
         <div class="field">
@@ -29,10 +29,10 @@
         <div class="field">
             <label for="extraInstructions">Instruções extras <span class="optional">opcional</span></label>
             <textarea id="extraInstructions" name="extraInstructions" rows="4" maxlength="2000" aria-describedby="extra-hint" th:text="${form.extraInstructions}"></textarea>
-            <p class="hint" id="extra-hint">Valem para todos os agentes desta venture.</p>
+            <p class="hint" id="extra-hint">Valem para todos os agentes desta startup.</p>
         </div>
         <div class="actions">
-            <button class="primary" type="submit">Criar venture</button>
+            <button class="primary" type="submit">Criar startup</button>
             <a th:href="@{/ventures}">Cancelar</a>
         </div>
     </form>

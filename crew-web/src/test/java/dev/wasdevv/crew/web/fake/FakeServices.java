@@ -32,6 +32,11 @@ public class FakeServices {
     }
 
     @Bean
+    FakeCosts costs(FakeVentures ventures, FakeCrew crew) {
+        return new FakeCosts(ventures, crew);
+    }
+
+    @Bean
     FakeKnowledge knowledge(FakeVentures ventures) {
         return new FakeKnowledge(ventures);
     }

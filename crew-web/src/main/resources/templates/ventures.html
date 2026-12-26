@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('Ventures')}"></head>
+<head th:replace="~{fragments :: head('Startups')}"></head>
 <body>
 <header th:replace="~{fragments :: top('ventures')}"></header>
 <main id="conteudo" class="page">
     <div class="title">
-        <h1>Ventures</h1>
-        <a class="primary" th:href="@{/ventures/new}" th:unless="${list.total == 0}">Nova venture</a>
+        <h1>Startups</h1>
+        <a class="primary" th:href="@{/ventures/new}" th:unless="${list.total == 0}">Nova startup</a>
     </div>
     <th:block th:replace="~{fragments :: messages}"></th:block>
 
@@ -17,7 +17,7 @@
         </svg>
         <h2>Nenhuma ideia em teste</h2>
         <p>Descreva uma ideia e defina quanto pode gastar. Os agentes começam pela pesquisa do problema.</p>
-        <a class="primary" th:href="@{/ventures/new}">Criar a primeira venture</a>
+        <a class="primary" th:href="@{/ventures/new}">Criar a primeira startup</a>
     </section>
 
     <ul class="ventures" th:unless="${list.total == 0}">
