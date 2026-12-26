@@ -15,7 +15,7 @@ Os testes de tela usam serviços falsos, então não provam que o SQL filtra por
 O Tomcat recusa U+0000 no nome durante a leitura do formulário, no filtro de CSRF, antes de qualquer controller. `UnreadableFileNameFilter` fica logo antes dele e responde 400. O segundo caso vinha do limite de 512 bytes do Tomcat para o cabeçalho de cada parte do formulário. `server.tomcat.max-part-header-size` passou para 8 KB.
 
 ## Como funciona
-**Posse.** O teste cria duas ventures de uma conta e uma de outra, cada uma com execução e documento. Para cada rota com id, tenta todas as combinações de pessoa, venture e item que não são válidas. Isso inclui a execução de outra startup da mesma conta. Cada tentativa precisa responder 404 e deixar as tabelas de negócio iguais. Depois, a mesma rota é chamada por quem é dono e precisa funcionar, para o 404 não vir de um pedido malfeito.
+**Posse.** O teste cria duas startups de uma conta e uma de outra, cada uma com execução, documento e chamada ao modelo. Para cada rota com id, tenta todas as combinações de pessoa, startup e item que não são válidas. Isso inclui a execução de outra startup da mesma conta. Cada tentativa precisa responder 404 e deixar as tabelas de negócio iguais. Depois, a mesma rota é chamada por quem é dono e precisa funcionar, para o 404 não vir de um pedido malfeito.
 
 **Rota nova.** O teste compara as rotas do `RequestMappingHandlerMapping` com duas listas: rotas que recebem id e rotas que não recebem. Qualquer rota fora delas quebra o teste. Uma rota com variável no caminho não pode entrar na segunda lista.
 
@@ -29,6 +29,7 @@ O Tomcat recusa U+0000 no nome durante a leitura do formulário, no filtro de CS
 | Texto acima do limite | 422 com o limite na mensagem, e o texto continua na tela |
 | U+0000 no meio do texto | Removido, e o resto é salvo |
 | Teto de gasto que não é um valor válido | 422 com a mensagem do teto |
+| Custo informado que não é um valor válido | A tela volta com a mensagem do campo, e a chamada continua sem custo |
 | E-mail ou senha com qualquer desses valores | "E-mail ou senha incorretos." |
 
 ## Decisões

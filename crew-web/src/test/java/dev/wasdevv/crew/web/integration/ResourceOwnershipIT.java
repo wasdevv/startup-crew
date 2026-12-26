@@ -11,6 +11,7 @@ import dev.wasdevv.crew.web.StartupCrewApplication;
 import dev.wasdevv.crew.web.fake.Samples;
 import dev.wasdevv.crew.web.security.CrewUser;
 import java.nio.charset.StandardCharsets;
+import java.sql.Types;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -59,6 +60,7 @@ class ResourceOwnershipIT extends RunningApplication {
             Route.post(VENTURE + "/documents/{documentId}/delete", "AWAITING_REVIEW", Map.of()),
             Route.post(VENTURE + "/agents/{agentId}/start", "FAILED", Map.of()),
             Route.post(VENTURE + "/start-ready", "FAILED", Map.of()),
+            Route.post(VENTURE + "/calls/{callId}/cost", "FAILED", Map.of("value", "0,25")),
             Route.post(RUN + "/approve", "AWAITING_REVIEW", Map.of()),
             Route.post(RUN + "/changes", "AWAITING_REVIEW", Map.of("feedback", "Detalhe o preço")),
             Route.post(RUN + "/cancel", "QUEUED", Map.of()));
@@ -113,7 +115,7 @@ class ResourceOwnershipIT extends RunningApplication {
     @MethodSource("routesWithResource")
     void refusesEveryCombinationThatIsNotOfThePersonAsking(Route route) throws Exception {
         List<Resources> all = List.of(
-                seed(owner, route.runStatus()), seed(owner, route.runStatus()), seed(stranger, route.runStatus()));
+                seed(owner, route), seed(owner, route), seed(stranger, route));
         Map<String, String> before = snapshot();
 
         for (UUID person : List.of(owner, stranger)) {
@@ -138,9 +140,9 @@ class ResourceOwnershipIT extends RunningApplication {
     @ParameterizedTest
     @MethodSource("routesWithResource")
     void servesTheOwnerAndTouchesOnlyTheirVenture(Route route) throws Exception {
-        Resources target = seed(owner, route.runStatus());
-        Resources sibling = seed(owner, route.runStatus());
-        Resources foreign = seed(stranger, route.runStatus());
+        Resources target = seed(owner, route);
+        Resources sibling = seed(owner, route);
+        Resources foreign = seed(stranger, route);
         String targetBefore = contents(target);
         String siblingBefore = contents(sibling);
         String foreignBefore = contents(foreign);
@@ -155,8 +157,8 @@ class ResourceOwnershipIT extends RunningApplication {
 
     @Test
     void listShowsOnlyOwnVentures() throws Exception {
-        Resources own = seed(owner, "FAILED");
-        Resources foreign = seed(stranger, "FAILED");
+        Resources own = seed(owner, Route.get(VENTURE));
+        Resources foreign = seed(stranger, Route.get(VENTURE));
 
         String html = mvc.perform(MockMvcRequestBuilders.get("/ventures").with(user(account(owner))))
                 .andReturn().getResponse().getContentAsString();
@@ -170,6 +172,7 @@ class ResourceOwnershipIT extends RunningApplication {
                         "id", target.venture(),
                         "runId", child.run(),
                         "documentId", child.document(),
+                        "callId", child.call(),
                         "agentId", "problem-scout"))
                 .toUriString();
         AbstractMockHttpServletRequestBuilder<?> request = route.uploads()
@@ -180,7 +183,8 @@ class ResourceOwnershipIT extends RunningApplication {
         return mvc.perform(request.with(user(account(person))).with(csrf())).andReturn();
     }
 
-    private Resources seed(UUID person, String runStatus) {
+    private Resources seed(UUID person, Route route) {
+        String runStatus = route.runStatus();
         UUID venture = database.seedVenture(person);
         UUID run = database.seedRun(venture, "problem-scout", 1, runStatus);
         if (runStatus.equals("AWAITING_REVIEW")) {
@@ -189,7 +193,23 @@ class ResourceOwnershipIT extends RunningApplication {
         UUID document = knowledge.upload(
                         venture, person, "entrevista.txt", "Falta sem aviso".getBytes(StandardCharsets.UTF_8))
                 .id();
-        return new Resources(person, venture, run, document);
+        return new Resources(person, venture, run, document, seedCall(venture, run, route.reportsCost() ? null : 1_000L));
+    }
+
+    private long seedCall(UUID venture, UUID run, Long costMicros) {
+        return database.jdbc()
+                .sql("""
+                        INSERT INTO llm_calls (
+                            venture_id, run_id, model, input_tokens, output_tokens, cache_read_tokens,
+                            cache_write_tokens, web_searches, cost_micros, stop_reason, created_at)
+                        VALUES (:venture, :run, 'simulated', 10, 10, 0, 0, 0, :cost, 'end_turn', now())
+                        RETURNING id
+                        """)
+                .param("venture", venture)
+                .param("run", run)
+                .param("cost", costMicros, Types.BIGINT)
+                .query(Long.class)
+                .single();
     }
 
     private Map<String, String> snapshot() {
@@ -207,7 +227,8 @@ class ResourceOwnershipIT extends RunningApplication {
                         "SELECT * FROM ventures WHERE id = :venture",
                         "SELECT * FROM agent_runs WHERE venture_id = :venture",
                         "SELECT * FROM run_events WHERE venture_id = :venture",
-                        "SELECT * FROM documents WHERE venture_id = :venture")
+                        "SELECT * FROM documents WHERE venture_id = :venture",
+                        "SELECT * FROM llm_calls WHERE venture_id = :venture")
                 .map(query -> rows(query, Map.of("venture", resources.venture())))
                 .toList()
                 .toString();
@@ -236,7 +257,7 @@ class ResourceOwnershipIT extends RunningApplication {
         return routes;
     }
 
-    private record Resources(UUID owner, UUID venture, UUID run, UUID document) {}
+    private record Resources(UUID owner, UUID venture, UUID run, UUID document, long call) {}
 
     record Route(HttpMethod method, String pattern, String runStatus, Map<String, String> form) {
 
@@ -256,8 +277,12 @@ class ResourceOwnershipIT extends RunningApplication {
             return writes() && pattern.endsWith("/documents");
         }
 
+        boolean reportsCost() {
+            return pattern.contains("{callId}");
+        }
+
         boolean hasChild() {
-            return pattern.contains("{runId}") || pattern.contains("{documentId}");
+            return pattern.contains("{runId}") || pattern.contains("{documentId}") || reportsCost();
         }
 
         @Override

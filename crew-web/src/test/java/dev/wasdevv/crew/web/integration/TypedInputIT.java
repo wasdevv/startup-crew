@@ -80,7 +80,7 @@ class TypedInputIT extends RunningApplication {
 
     static List<Field> textFields() {
         return List.of(
-                new Field(Form.CREATE, "name", "name", 120, "Dê um nome à venture."),
+                new Field(Form.CREATE, "name", "name", 120, "Dê um nome à startup."),
                 new Field(Form.CREATE, "pitch", "pitch", 4000, "Descreva a ideia."),
                 new Field(Form.CREATE, "market", "market", 200, null),
                 new Field(Form.CREATE, "extraInstructions", "extra_instructions", 2000, null),
@@ -145,6 +145,30 @@ class TypedInputIT extends RunningApplication {
             assertThat(answer.status()).as(form.name()).isEqualTo(422);
             assertThat(answer.alert()).as(form.name()).startsWith(expected);
         }
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+            ''        | Digite o valor cobrado
+            nul       | Escreva um valor em dólares
+            cinco é 🚀 | Escreva um valor em dólares
+            -1        | Escreva um valor em dólares
+            1.234     | Use vírgula para separar os centavos
+            1000,01   | O custo de uma chamada não pode passar de
+            """)
+    void refusesUnusableReportedCost(String typed, String expected) throws Exception {
+        long call = callWithUnknownCost();
+        String value = typed.replace("nul", "5" + NUL + "x");
+
+        Answer page = follow(post("/ventures/" + venture + "/calls/" + call + "/cost", Map.of("value", value)));
+
+        assertThat(page.status()).isEqualTo(200);
+        assertThat(page.body()).contains(expected);
+        assertThat(database.jdbc()
+                        .sql("SELECT count(*) FROM llm_calls WHERE reported_cost_micros IS NULL")
+                        .query(Long.class)
+                        .single())
+                .isEqualTo(1);
     }
 
     @Test
@@ -242,6 +266,22 @@ class TypedInputIT extends RunningApplication {
         UUID run = database.seedRun(venture, "problem-scout", 1, "AWAITING_REVIEW");
         deliverables.save(run, Samples.market());
         return run;
+    }
+
+    private long callWithUnknownCost() {
+        UUID run = database.seedRun(venture, "problem-scout", 1, "FAILED");
+        return database.jdbc()
+                .sql("""
+                        INSERT INTO llm_calls (
+                            venture_id, run_id, model, input_tokens, output_tokens, cache_read_tokens,
+                            cache_write_tokens, web_searches, stop_reason, created_at)
+                        VALUES (:venture, :run, 'simulated', 10, 10, 0, 0, 0, 'end_turn', now())
+                        RETURNING id
+                        """)
+                .param("venture", venture)
+                .param("run", run)
+                .query(Long.class)
+                .single();
     }
 
     private List<String> documentNames() {
