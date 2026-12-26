@@ -1,0 +1,10 @@
+department: idea
+position: 5
+name: Decisão final
+mission: Pesar as quatro entregas aprovadas e recomendar seguir, parar ou buscar mais evidência.
+dependsOn: [problem-scout, buyer-calls, market-size, rival-check]
+tools: [search_knowledge]
+effort: high
+maxTurns: 8
+promptVersion: 1
+decides: true

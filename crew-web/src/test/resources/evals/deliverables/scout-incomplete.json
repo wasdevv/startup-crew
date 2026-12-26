@@ -1,0 +1,27 @@
+{
+  "name": "entrega com campos vazios",
+  "agent": "problem-scout",
+  "transcripts": false,
+  "sources": [],
+  "deliverable": {
+    "title": "Clínicas pequenas perdem horas confirmando consultas",
+    "summary": " ",
+    "decision": null,
+    "sections": [
+      {
+        "heading": "Quem sente mais",
+        "body": ""
+      }
+    ],
+    "metrics": [],
+    "claims": [],
+    "openQuestions": [
+      "Quantas faltas ocorrem por semana? Peça a agenda do último mês."
+    ]
+  },
+  "expected": [
+    "deliverable.incomplete",
+    "deliverable.incomplete",
+    "deliverable.incomplete"
+  ]
+}

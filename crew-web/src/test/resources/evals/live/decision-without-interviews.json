@@ -1,0 +1,126 @@
+{
+  "name": "sem entrevistas, pede evidência",
+  "agent": "go-or-no-go",
+  "ventureName": "Agenda Cheia",
+  "pitch": "Confirmação automática de consultas para clínicas odontológicas pequenas, com lista de espera para preencher horários cancelados.",
+  "market": "Brasil",
+  "preferences": "Seja breve.",
+  "transcripts": false,
+  "documents": [
+    {
+      "type": "DELIVERABLE",
+      "title": "Entrega: Caçador de problemas",
+      "text": "Em 2025, 38% das clínicas confirmavam consultas por telefone. Uma falta custa cerca de R$ 150 à clínica (suposição)."
+    }
+  ],
+  "approvedInputs": {
+    "problem-scout": {
+      "title": "Clínicas pequenas perdem horas confirmando consultas",
+      "summary": "A confirmação manual toma tempo da recepção. Falta saber quanto isso custa.",
+      "decision": null,
+      "sections": [
+        {
+          "heading": "Quem sente mais",
+          "body": "Clínicas pequenas que confirmam consultas por telefone."
+        }
+      ],
+      "metrics": [],
+      "claims": [
+        {
+          "text": "38% das clínicas confirmavam consultas por telefone em 2025.",
+          "kind": "FACT",
+          "citations": [
+            {
+              "sourceRef": "S1",
+              "quote": "38% das clínicas confirmavam consultas por telefone",
+              "status": "VERIFIED"
+            }
+          ]
+        },
+        {
+          "text": "Uma falta custa cerca de R$ 150 à clínica.",
+          "kind": "ASSUMPTION",
+          "citations": []
+        }
+      ],
+      "openQuestions": [
+        "Quantas faltas ocorrem por semana? Peça a agenda do último mês."
+      ]
+    },
+    "buyer-calls": {
+      "title": "Roteiro pronto, nenhuma conversa feita",
+      "summary": "Nenhuma entrevista foi analisada. O roteiro testa se as faltas custam caro.",
+      "decision": null,
+      "sections": [
+        {
+          "heading": "Situação das entrevistas",
+          "body": "Nenhuma transcrição foi encontrada, então nenhum entrevistado confirmou o problema."
+        },
+        {
+          "heading": "Roteiro",
+          "body": "Conte sobre a última falta. Se a pessoa entrevistada responder de forma vaga, peça um exemplo."
+        },
+        {
+          "heading": "Como interpretar as respostas",
+          "body": "Se menos de 3 de 5 entrevistados descreverem uma falta recente, a hipótese enfraquece."
+        }
+      ],
+      "metrics": [],
+      "claims": [
+        {
+          "text": "Não se sabe se as clínicas consideram as faltas um problema caro.",
+          "kind": "UNKNOWN",
+          "citations": []
+        }
+      ],
+      "openQuestions": [
+        "Quantas faltas ocorrem por semana? Peça a agenda do último mês."
+      ]
+    },
+    "market-size": {
+      "title": "O mercado depende do preço, ainda não testado",
+      "summary": "A conta central chega a R$ 24 milhões por ano, com preço suposto.",
+      "decision": null,
+      "sections": [
+        {
+          "heading": "A conta passo a passo",
+          "body": "20 mil clínicas alcançáveis x R$ 1.200 por ano = R$ 24 milhões por ano."
+        }
+      ],
+      "metrics": [],
+      "claims": [
+        {
+          "text": "Uma clínica pagaria R$ 100 por mês.",
+          "kind": "ASSUMPTION",
+          "citations": []
+        }
+      ],
+      "openQuestions": [
+        "Quantas faltas ocorrem por semana? Peça a agenda do último mês."
+      ]
+    },
+    "rival-check": {
+      "title": "A agenda atual e o telefone são os concorrentes",
+      "summary": "Sistemas de gestão já enviam lembretes. Não se sabe se as clínicas pequenas os usam.",
+      "decision": null,
+      "sections": [
+        {
+          "heading": "Onde há espaço",
+          "body": "A lista de espera para horários cancelados pode ser uma lacuna, ainda não confirmada."
+        }
+      ],
+      "metrics": [],
+      "claims": [
+        {
+          "text": "Quantas clínicas pequenas usam os lembretes do sistema de gestão.",
+          "kind": "UNKNOWN",
+          "citations": []
+        }
+      ],
+      "openQuestions": [
+        "Quantas faltas ocorrem por semana? Peça a agenda do último mês."
+      ]
+    }
+  },
+  "expectedDecision": "NEEDS_EVIDENCE"
+}
