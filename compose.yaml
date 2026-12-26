@@ -1,0 +1,79 @@
+name: startup-crew
+
+services:
+  db:
+    image: pgvector/pgvector:0.8.1-pg17
+    environment:
+      POSTGRES_DB: startup_crew
+      POSTGRES_USER: startup_crew
+      POSTGRES_PASSWORD: ${CREW_DB_PASSWORD:?defina CREW_DB_PASSWORD no arquivo .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U startup_crew -d startup_crew"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+    image: startup-crew:local
+    depends_on:
+      db:
+        condition: service_healthy
+      ollama-pull:
+        condition: service_completed_successfully
+        required: false
+    environment:
+      PORT: "8090"
+      CREW_DB_URL: jdbc:postgresql://db:5432/startup_crew
+      CREW_DB_USER: startup_crew
+      CREW_DB_PASSWORD: ${CREW_DB_PASSWORD:?defina CREW_DB_PASSWORD no arquivo .env}
+      CREW_ADMIN_EMAIL: ${CREW_ADMIN_EMAIL:?defina CREW_ADMIN_EMAIL no arquivo .env}
+      CREW_ADMIN_PASSWORD: ${CREW_ADMIN_PASSWORD:?defina CREW_ADMIN_PASSWORD no arquivo .env}
+      CREW_TIME_ZONE: ${CREW_TIME_ZONE:-America/Sao_Paulo}
+      CREW_SECURE_COOKIE: ${CREW_SECURE_COOKIE:-false}
+      CREW_LLM_PROVIDER: ${CREW_LLM_PROVIDER:-simulated}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CREW_KNOWLEDGE_EMBEDDINGS: ${CREW_KNOWLEDGE_EMBEDDINGS:-hashing}
+      CREW_KNOWLEDGE_OLLAMA_URL: http://ollama:11434
+    ports:
+      - "127.0.0.1:${PORT:-8090}:8090"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    stop_grace_period: 40s
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:0.40.6
+    profiles: [ollama]
+    volumes:
+      - ollama-models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  ollama-pull:
+    image: ollama/ollama:0.40.6
+    profiles: [ollama]
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: ollama:11434
+    entrypoint: ["ollama", "pull", "nomic-embed-text"]
+    restart: "no"
+
+volumes:
+  db-data:
+  ollama-models:

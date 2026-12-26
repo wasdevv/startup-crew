@@ -1,0 +1,12 @@
+*
+!.mvn
+!mvnw
+!pom.xml
+!crew-domain
+!crew-application
+!crew-infrastructure
+!crew-web
+**/target
+**/src/test
+**/.env*
+**/*.log
