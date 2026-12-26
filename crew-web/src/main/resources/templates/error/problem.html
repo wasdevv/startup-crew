@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Não foi possível abrir esta página')}"></head>
+<body>
+<main id="conteudo" class="page lost">
+    <h1>Não foi possível concluir</h1>
+    <p role="alert" th:text="${problem}"></p>
+    <a class="primary" th:href="@{/ventures}">Ir para as ventures</a>
+</main>
+</body>
+</html>

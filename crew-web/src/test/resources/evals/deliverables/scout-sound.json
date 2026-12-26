@@ -1,0 +1,48 @@
+{
+  "name": "entrega correta com fato citado",
+  "agent": "problem-scout",
+  "transcripts": false,
+  "sources": [
+    {
+      "ref": "S1",
+      "type": "WEB_PAGE",
+      "title": "Pesquisa do setor",
+      "location": "https://example.org/pesquisa",
+      "text": "Em 2025, 38% das clínicas\nconfirmavam consultas por telefone."
+    }
+  ],
+  "deliverable": {
+    "title": "Clínicas pequenas perdem horas confirmando consultas",
+    "summary": "A confirmação manual toma tempo da recepção. Falta saber quanto isso custa.",
+    "decision": null,
+    "sections": [
+      {
+        "heading": "Quem sente mais",
+        "body": "Clínicas pequenas que confirmam consultas por telefone."
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Clínicas que ligam",
+        "value": "38%",
+        "basis": "Pesquisa do setor, 2025"
+      }
+    ],
+    "claims": [
+      {
+        "text": "Em 2025, 38% das clínicas confirmavam por telefone.",
+        "kind": "FACT",
+        "citations": [
+          {
+            "sourceRef": "S1",
+            "quote": "38% das clínicas confirmavam consultas por telefone"
+          }
+        ]
+      }
+    ],
+    "openQuestions": [
+      "Quantas faltas ocorrem por semana? Peça a agenda do último mês."
+    ]
+  },
+  "expected": []
+}

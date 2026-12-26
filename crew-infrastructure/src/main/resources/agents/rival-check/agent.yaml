@@ -1,0 +1,10 @@
+department: idea
+position: 4
+name: Radar de concorrentes
+mission: Mapear o que os clientes já usam hoje e onde existe espaço real para uma alternativa.
+dependsOn: [problem-scout]
+tools: [search_knowledge, web_search, web_fetch]
+effort: high
+maxTurns: 12
+promptVersion: 1
+decides: false

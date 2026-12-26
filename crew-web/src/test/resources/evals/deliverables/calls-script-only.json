@@ -1,0 +1,37 @@
+{
+  "name": "sem transcrição, só roteiro",
+  "agent": "buyer-calls",
+  "transcripts": false,
+  "sources": [],
+  "deliverable": {
+    "title": "Clínicas pequenas perdem horas confirmando consultas",
+    "summary": "Nenhuma entrevista foi analisada. O roteiro testa se as faltas custam caro.",
+    "decision": null,
+    "sections": [
+      {
+        "heading": "Situação das entrevistas",
+        "body": "Nenhuma transcrição foi encontrada, então nenhum entrevistado confirmou o problema."
+      },
+      {
+        "heading": "Roteiro",
+        "body": "Conte sobre a última falta. Se a pessoa entrevistada responder de forma vaga, peça um exemplo."
+      },
+      {
+        "heading": "Como interpretar as respostas",
+        "body": "Se menos de 3 de 5 entrevistados descreverem uma falta recente, a hipótese enfraquece."
+      }
+    ],
+    "metrics": [],
+    "claims": [
+      {
+        "text": "A recepção gasta uma hora por dia com ligações.",
+        "kind": "ASSUMPTION",
+        "citations": []
+      }
+    ],
+    "openQuestions": [
+      "Quantas faltas ocorrem por semana? Peça a agenda do último mês."
+    ]
+  },
+  "expected": []
+}

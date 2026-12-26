@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Ventures')}"></head>
+<body>
+<header th:replace="~{fragments :: top('ventures')}"></header>
+<main id="conteudo" class="page">
+    <div class="title">
+        <h1>Ventures</h1>
+        <a class="primary" th:href="@{/ventures/new}" th:unless="${list.total == 0}">Nova venture</a>
+    </div>
+    <th:block th:replace="~{fragments :: messages}"></th:block>
+
+    <section class="empty" th:if="${list.total == 0}">
+        <svg width="220" height="60" viewBox="0 0 220 60" aria-hidden="true">
+            <path class="empty-rail" d="M20 40 H90 L110 20 H200"/>
+            <circle class="empty-stop" cx="20" cy="40" r="9"/><circle class="empty-stop" cx="200" cy="20" r="9"/>
+        </svg>
+        <h2>Nenhuma ideia em teste</h2>
+        <p>Descreva uma ideia e defina quanto pode gastar. Os agentes começam pela pesquisa do problema.</p>
+        <a class="primary" th:href="@{/ventures/new}">Criar a primeira venture</a>
+    </section>
+
+    <ul class="ventures" th:unless="${list.total == 0}">
+        <li th:each="item : ${list.items}">
+            <div class="venture-name">
+                <h2><a th:href="@{/ventures/{id}(id=${item.venture.id})}" th:text="${item.venture.name}"></a></h2>
+                <p class="clamp" th:text="${item.venture.pitch}"></p>
+                <p class="small" th:text="|Criada em ${item.createdAt}|"></p>
+            </div>
+            <div class="venture-progress">
+                <p class="dots" aria-hidden="true"><span th:each="lit : ${item.stops}" th:classappend="${lit} ? 'lit'"></span></p>
+                <p th:text="|${item.approved} de ${item.agents} etapas aprovadas|"></p>
+                <p class="small" th:if="${item.active > 0}" th:text="${item.active == 1 ? '1 execução em andamento' : item.active + ' execuções em andamento'}"></p>
+            </div>
+            <div th:replace="~{fragments :: spending(${item.spending})}"></div>
+        </li>
+    </ul>
+
+    <nav class="pages" aria-label="Páginas" th:if="${list.pages > 1}">
+        <a rel="prev" th:if="${list.hasPrevious()}" th:href="@{/ventures(page=${list.page - 1})}">Anterior</a>
+        <span th:text="|Página ${list.page} de ${list.pages}|"></span>
+        <a rel="next" th:if="${list.hasNext()}" th:href="@{/ventures(page=${list.page + 1})}">Próxima</a>
+    </nav>
+</main>
+</body>
+</html>

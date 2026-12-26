@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Página não encontrada')}"></head>
+<body>
+<main id="conteudo" class="page lost">
+    <h1>Página não encontrada</h1>
+    <p>Ela não existe ou não pertence à sua conta.</p>
+    <a class="primary" th:href="@{/ventures}">Ir para as ventures</a>
+</main>
+</body>
+</html>
