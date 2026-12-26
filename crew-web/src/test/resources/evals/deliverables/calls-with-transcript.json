@@ -1,0 +1,48 @@
+{
+  "name": "com transcrição, fala citada",
+  "agent": "buyer-calls",
+  "transcripts": true,
+  "sources": [
+    {
+      "ref": "S1",
+      "type": "DOCUMENT",
+      "title": "entrevista-ana.txt",
+      "location": "entrevista-ana.txt",
+      "text": "Ana: ontem faltaram três pacientes e fiquei com a sala vazia."
+    }
+  ],
+  "deliverable": {
+    "title": "Clínicas pequenas perdem horas confirmando consultas",
+    "summary": "Uma entrevista foi analisada.",
+    "decision": null,
+    "sections": [
+      {
+        "heading": "O que as pessoas contaram",
+        "body": "A entrevistada relatou três faltas em um dia."
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Entrevistas lidas",
+        "value": "1",
+        "basis": "entrevista-ana.txt"
+      }
+    ],
+    "claims": [
+      {
+        "text": "Ana teve três faltas em um dia.",
+        "kind": "FACT",
+        "citations": [
+          {
+            "sourceRef": "S1",
+            "quote": "ontem faltaram três pacientes"
+          }
+        ]
+      }
+    ],
+    "openQuestions": [
+      "Quantas faltas ocorrem por semana? Peça a agenda do último mês."
+    ]
+  },
+  "expected": []
+}

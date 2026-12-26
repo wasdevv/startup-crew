@@ -1,0 +1,10 @@
+department: idea
+position: 1
+name: Caçador de problemas
+mission: Descobrir se o problema existe, quem sofre com ele e o que essas pessoas já fazem para resolver.
+dependsOn: []
+tools: [search_knowledge, web_search, web_fetch]
+effort: high
+maxTurns: 12
+promptVersion: 1
+decides: false

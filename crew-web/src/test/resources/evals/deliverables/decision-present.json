@@ -1,0 +1,29 @@
+{
+  "name": "decisão presente",
+  "agent": "go-or-no-go",
+  "transcripts": false,
+  "sources": [],
+  "deliverable": {
+    "title": "Clínicas pequenas perdem horas confirmando consultas",
+    "summary": "A confirmação manual toma tempo da recepção. Falta saber quanto isso custa.",
+    "decision": "NEEDS_EVIDENCE",
+    "sections": [
+      {
+        "heading": "Quem sente mais",
+        "body": "Clínicas pequenas que confirmam consultas por telefone."
+      }
+    ],
+    "metrics": [],
+    "claims": [
+      {
+        "text": "A recepção gasta uma hora por dia com ligações.",
+        "kind": "ASSUMPTION",
+        "citations": []
+      }
+    ],
+    "openQuestions": [
+      "Quantas faltas ocorrem por semana? Peça a agenda do último mês."
+    ]
+  },
+  "expected": []
+}

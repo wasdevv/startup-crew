@@ -29,5 +29,9 @@ public interface RunRepository {
 
     boolean renewLease(UUID runId, String workerId, Instant now, Duration lease);
 
+    boolean finish(AgentRun run, String workerId);
+
+    boolean interrupt(AgentRun run, Instant now);
+
     List<AgentRun> expired(Instant now, int limit);
 }
